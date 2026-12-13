@@ -313,6 +313,11 @@ input[type=range]{width:100%;accent-color:var(--grn);min-height:40px}
  <div class="grp"><span class="lab">FUNKSPRACHE</span><div class="seg" id="sLang"><button data-v="de">Deutsch</button><button data-v="en">English</button></div><p class="tip" id="langTip">Gilt ab dem nächsten Szenario.</p></div>
  <div class="grp"><span class="lab">MODUS</span><div class="seg" id="sMode"><button data-v="learn">Lernen</button><button data-v="exam">Prüfung</button></div><p class="tip">Lernen: Hinweise und Feedback nach jedem Spruch. Prüfung: Auswertung erst am Ende.</p></div>
  <div class="grp"><span class="lab">SPRACHEINGABE</span><div class="seg" id="sInput"><button data-v="auto">Sprechtaste</button><button data-v="keyboard">Tastatur-Diktat</button></div><p class="tip">„Sprechtaste“ nutzt die Spracherkennung des Browsers bzw. von Claude. „Tastatur-Diktat“ nutzt das Mikrofon der Handytastatur.</p></div>
+ <div class="grp"><span class="lab">LOTSENSTIMME</span>
+  <label class="f" style="margin-bottom:8px"><span>Deutsch</span><select id="sVoiceDe"></select></label>
+  <label class="f"><span>English</span><select id="sVoiceEn"></select></label>
+  <button class="btn" id="bVoiceTest" style="width:100%;margin-top:10px">Probehören</button>
+  <p class="tip" id="voiceTip">Premium- und erweiterte Stimmen erscheinen hier, sobald sie auf dem Gerät geladen sind. iPhone: Einstellungen › Bedienungshilfen › Gesprochene Inhalte › Stimmen › Deutsch bzw. Englisch › Stimme wählen und laden, danach die Seite neu laden. Siri-Stimmen gibt Apple für Webseiten nicht frei.</p></div>
  <div class="grp"><span class="lab">SPRECHTEMPO LOTSE <span id="rateV"></span></span><input type="range" id="sRate" min="0.8" max="1.4" step="0.1" value="1"></div>
  <div class="grp">
   <div class="tog"><span>Lotsenstimme abspielen</span><input type="checkbox" class="sw" id="sVoice" checked></div>
@@ -779,7 +784,7 @@ segInit('sLang','lang');segInit('sMode','mode');segInit('sInput','input');
 [['sVoice','voice'],['sTxt','txt'],['sFx','fx'],['sAmb','amb'],['sStn','stn']].forEach(([id,k])=>{$(id).checked=!!S[k];$(id).onchange=()=>{S[k]=$(id).checked;saveS();applySettings()}});
 $('sRate').value=S.rate;$('rateV').textContent=(+S.rate).toFixed(1)+'×';$('sRate').oninput=()=>{S.rate=+$('sRate').value;$('rateV').textContent=S.rate.toFixed(1)+'×';saveS()};
 function applySettings(){$('langTip').classList.toggle('hidden',!ctx);if(!S.voice)stopSpeech();if(ctx&&fstate==='fly'){$('micHelp').classList.add('hidden');lastFail=0;if(S.mode!=='learn')$('fb').classList.add('hidden');uiRadio();uiPtt();renderStep(true)}renderPlan()}
-function openSheet(){$('scrim').classList.remove('hidden');$('sheet').classList.remove('hidden');$('langTip').classList.toggle('hidden',!ctx)}
+function openSheet(){fillVoices();$('scrim').classList.remove('hidden');$('sheet').classList.remove('hidden');$('langTip').classList.toggle('hidden',!ctx)}
 function closeSheet(){$('scrim').classList.add('hidden');$('sheet').classList.add('hidden')}
 $('bGear').onclick=openSheet;$('bClose').onclick=closeSheet;$('scrim').onclick=closeSheet;
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
@@ -835,14 +840,29 @@ const squelch=()=>noise(.12,.18,2200);
 function unlockSpeech(){try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}}
 
 // ---------- Sprachausgabe ----------
-function voices(){try{return speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().startsWith(ctx.lang))}catch(e){return[]}}
-function pickVoice(role){const v=voices();if(!v.length)return null;const pref=ctx.lang==='en'?v.filter(x=>/en-gb/i.test(x.lang)):v;const list=pref.length?pref:v;return role==='oth'&&list.length>1?list[1]:role==='oth'&&v.length>1?v[v.length-1]:list[0]}
+// Stimmen: Premium/erweitert/natürlich zuerst, dann Google/Microsoft, einfache Standardstimmen zuletzt
+const curLang=()=>ctx?ctx.lang:S.lang;
+function voices(lang=curLang()){try{return speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().replace('_','-').startsWith(lang))}catch(e){return[]}}
+function vScore(v,lang){const n=v.name.toLowerCase();let s=0;
+  if(/premium/.test(n))s+=100;else if(/enhanced|erweitert|verbessert/.test(n))s+=80;else if(/natural|neural|online/.test(n))s+=70;else if(/google/.test(n))s+=40;
+  if(/compact|kompakt|eloquence|novelty|bad news|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|albert|fred|junior|ralph|kathy|bahh|grandma|grandpa|rocko|shelley|flo|eddy|reed|sandy/.test(n))s-=200;
+  if(lang==='en'&&/en[-_]gb/i.test(v.lang))s+=15;if(lang==='de'&&/de[-_]de/i.test(v.lang))s+=5;return s}
+function ranked(lang=curLang()){return voices(lang).slice().sort((a,b)=>vScore(b,lang)-vScore(a,lang))}
+function pickVoice(role,lang=curLang()){const r=ranked(lang);if(!r.length)return null;const want=S[lang==='de'?'voiceDe':'voiceEn'];
+  const main=(want&&r.find(v=>v.voiceURI===want||v.name===want))||r[0];
+  if(role==='oth'){const o=r.find(v=>v!==main&&vScore(v,lang)>-100);return o||main}return main}
+function fillVoices(){for(const [id,lang,key] of [['sVoiceDe','de','voiceDe'],['sVoiceEn','en','voiceEn']]){const el=$(id);const r=ranked(lang);
+    el.innerHTML='<option value="">Automatisch (beste verfügbare)</option>'+r.map(v=>`<option value="${esc(v.voiceURI)}">${esc(v.name)}${vScore(v,lang)>=70?' ★':''}</option>`).join('');
+    el.value=S[key]&&r.some(v=>v.voiceURI===S[key])?S[key]:'';el.disabled=!r.length;if(!r.length)el.innerHTML='<option>Keine Stimme gefunden</option>'}}
+$('sVoiceDe').onchange=()=>{S.voiceDe=$('sVoiceDe').value;saveS()};$('sVoiceEn').onchange=()=>{S.voiceEn=$('sVoiceEn').value;saveS()};
+$('bVoiceTest').onclick=()=>{try{speechSynthesis.cancel();const lang=S.lang;const v=pickVoice('atc',lang);const u=new SpeechSynthesisUtterance(lang==='de'?'Delta Bravo Charlie, Piste zwo fünf, Wind zwo vier null Grad acht Knoten, Q N H eins null eins fünf.':'Delta Bravo Charlie, runway two five, wind two four zero degrees eight knots, Q N H one zero one five.');
+  u.lang=lang==='de'?'de-DE':'en-GB';if(v)u.voice=v;u.rate=S.rate;speechSynthesis.speak(u)}catch(e){}};
 async function speak(text,role,tok){
   const say=sayable(text,ctx,ctx.lang);const rate=S.rate*(role==='atis'?.95:1.05);
   if(!S.voice){await sleep(Math.min(2500,say.length*25));return}
   if('speechSynthesis' in window&&voices().length){
     for(const ch of say.split(/(?<=[.])\s+/)){if(tok!==runTok||!S.voice||(role==='atis'&&stationAt(active)!=='EDJA_ATIS'))return;
-      await new Promise(res=>{const u=new SpeechSynthesisUtterance(ch);u.lang=ctx.lang==='de'?'de-DE':'en-GB';const v=pickVoice(role);if(v)u.voice=v;u.rate=rate;u.pitch=role==='oth'?1.25:role==='atis'?.85:1;let done=false;const f=()=>{if(!done){done=true;res()}};u.onend=f;u.onerror=f;speechSynthesis.speak(u);setTimeout(f,ch.length*110/rate+3000)})}
+      await new Promise(res=>{const u=new SpeechSynthesisUtterance(ch);u.lang=ctx.lang==='de'?'de-DE':'en-GB';const v=pickVoice(role);if(v)u.voice=v;u.rate=rate;u.pitch=role==='oth'&&ranked(ctx.lang).length<2?1.15:1;let done=false;const f=()=>{if(!done){done=true;res()}};u.onend=f;u.onerror=f;speechSynthesis.speak(u);setTimeout(f,ch.length*110/rate+3000)})}
     return}
   if(tts){try{await tts.speak(say,{language:ctx.lang,rate:Math.min(1.5,Math.max(.7,rate)),voice:role==='oth'?'airy':role==='atis'?'rounded':'glassy'})}catch(e){}return}
   await sleep(Math.min(7000,say.length*45/rate));
@@ -1020,7 +1040,7 @@ function finish(aborted){
 
 // ---------- Start ----------
 renderLicence();renderPlan();show('flight');
-try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{}}catch(e){}
+try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=fillVoices;fillVoices();setTimeout(fillVoices,800)}catch(e){}
 if(IN_ART){
   claude.use('dictation').then(d=>{dict=d;diag.dict=d?'ok':'nicht angeboten';if(d){d.onFinal(({text})=>{finals.push(text);$('partial').textContent=finals.join(' ')});d.onPartial(({text})=>{partialTxt=text;$('partial').textContent=(finals.join(' ')+' '+text).trim()});d.onState(({state,reason})=>{diag.state=state+(reason?'/'+reason:'');engineLine();if(state==='idle'&&txOn&&engine()==='claude')finishTx()})}if(ctx)uiPtt();else engineLine()}).catch(e=>{diag.dict='fehler';engineLine()});
   claude.use('tts').then(t=>{tts=t}).catch(()=>{});
