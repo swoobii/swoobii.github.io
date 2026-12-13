@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Funk-Trainer VFR</title>
+<meta name="claude:search" content="Ein Flugfunk-Trainer für angehende Piloten im Cockpit-Look: Man ist der Pilot und spricht oder tippt Funksprüche an Radio, Turm, Rollkontrolle und FIS, die nach EASA-Phraseologie antworten. Szenarien zwischen Jesenwang und Memmingen mit Readback-Prüfung, Lern- und Prüfungsmodus, Pilotenprofil mit Statistik und Einstellungen. Dunkles Glass-Cockpit mit Funkgerät, Transponder, Sprechtaste und Moving Map; ähnlich einem ATC-Simulator oder BZF-Trainer.">
+<meta name="theme-color" content="#0b0e10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Funk-Trainer">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0e10;--glare:#15191c;--panel:#1c2125;--bezel:#2a3137;--edge:#39424a;--ink:#e8ecef;--mute:#8d98a2;--lcd:#03060a;--grn:#3ee07a;--cy:#4fd6ff;--mag:#ff4fd8;--amb:#ffb21e;--red:#ff4433;--ok:#3ee07a;--bad:#ff5a47}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{margin:0;background:radial-gradient(1200px 500px at 50% -200px,#1a2026,var(--bg));color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;min-height:100vh;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+h1,h2,h3,.cond{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:600;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
+.mono{font-family:"Share Tech Mono",ui-monospace,monospace}
+.hidden{display:none!important}
+.lab{font-family:"Barlow Condensed";font-size:13px;letter-spacing:.04em;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(min-width:900px){body{padding-bottom:0}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:20;background:linear-gradient(#171b1f,#101316);border-bottom:1px solid #000;box-shadow:0 1px 0 #2a3137;padding-top:env(safe-area-inset-top)}
+.top .in{max-width:1240px;margin:auto;padding:10px 16px;display:flex;gap:12px;align-items:center}
+.brand{display:flex;gap:10px;align-items:center;flex:1}
+.brand svg{width:34px;height:34px;flex:none}
+.brand h1{font-size:24px;letter-spacing:.02em}
+.brand small{display:block;font-family:Barlow;font-size:13px;color:var(--mute);font-weight:500}
+.tabs{display:flex;gap:4px}
+.tabs button,.gear{background:var(--panel);border:1px solid var(--edge);border-radius:10px;min-height:44px;padding:0 14px;color:var(--ink);font-family:"Barlow Condensed";font-size:17px;letter-spacing:.03em}
+.tabs button[aria-current=page]{background:#0f2a1b;border-color:#1f6b3e;color:var(--grn)}
+.gear{width:44px;padding:0;display:grid;place-items:center}
+.gear svg{width:22px;height:22px}
+.navb{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#101316;border-top:1px solid var(--edge);display:grid;grid-template-columns:repeat(3,1fr);padding-bottom:env(safe-area-inset-bottom)}
+.navb button{background:none;border:0;min-height:60px;color:var(--mute);font-family:"Barlow Condensed";font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.navb button svg{width:24px;height:24px}
+.navb button[aria-current=page]{color:var(--grn)}
+@media(max-width:899px){.tabs{display:none}}
+@media(min-width:900px){.navb{display:none}}
+main{max-width:1240px;margin:auto;padding:16px}
+.panel{background:linear-gradient(#20262b,#191d21);border:1px solid #000;border-radius:14px;box-shadow:inset 0 1px 0 #333c44,0 6px 18px rgba(0,0,0,.35);padding:16px}
+.screw{position:relative}
+.screw::before,.screw::after{content:"";position:absolute;top:8px;width:7px;height:7px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#6a747c,#2a3035);box-shadow:0 0 0 1px #000}
+.screw::before{left:8px}.screw::after{right:8px}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.ph h2{font-size:22px;letter-spacing:.03em}
+.btn{min-height:48px;border-radius:10px;border:1px solid var(--edge);background:var(--bezel);color:var(--ink);padding:0 18px;font-weight:600}
+.btn.go{background:linear-gradient(#1e9e52,#16773d);border-color:#0d4d26;color:#fff;font-size:18px}
+.btn.warn{background:#3a1512;border-color:#6d231c;color:#ffb4aa}
+</style>
+<header class="top"><div class="in">
+ <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#0f2a1b"/><path d="M12 26a11 11 0 0 1 16 0M8 21a17 17 0 0 1 24 0" fill="none" stroke="#3ee07a" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="30" r="3" fill="#3ee07a"/></svg><div><h1>Funk-Trainer</h1><small id="hsub">VFR · EASA/SERA-Phraseologie</small></div></div>
+ <nav class="tabs" aria-label="Bereiche"><button data-v="flight" aria-current="page">Flug</button><button data-v="profile">Profil</button></nav>
+ <button class="gear" id="bGear" aria-label="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button>
+</div></header>
+<nav class="navb" aria-label="Bereiche">
+ <button data-v="flight" aria-current="page"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>Flug</button>
+ <button data-v="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Profil</button>
+ <button data-v="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Einstellungen</button>
+</nav>
+<main>
+
+<!-- ===== Flugplanung ===== -->
+<style>
+#plan{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px}
+@media(max-width:860px){#plan{grid-template-columns:minmax(0,1fr)}}
+.who{display:flex;gap:12px;align-items:center;background:var(--lcd);border:1px solid var(--edge);border-radius:10px;padding:10px 12px;margin-bottom:14px}
+.who b{font-family:"Share Tech Mono";font-size:22px;color:var(--grn);letter-spacing:.04em}
+.who span{color:var(--mute);font-size:14px;flex:1}
+.who button{background:none;border:1px solid var(--edge);border-radius:8px;min-height:40px;padding:0 12px}
+.kinds{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.kinds button{background:var(--lcd);border:1px solid var(--edge);border-radius:12px;padding:14px;text-align:left;min-height:84px}
+.kinds button b{display:block;font-family:"Barlow Condensed";font-size:20px}
+.kinds button span{font-size:13px;color:var(--mute)}
+.kinds button[aria-pressed=true]{border-color:var(--grn);box-shadow:inset 0 0 0 1px var(--grn);background:#08160e}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+label.f{display:flex;flex-direction:column;gap:5px}
+label.f>span{font-family:"Barlow Condensed";font-size:14px;letter-spacing:.04em;color:var(--mute)}
+.inp,label.f select,label.f input{min-height:46px;border:1px solid var(--edge);border-radius:9px;padding:8px 10px;background:var(--lcd);color:var(--ink)}
+.tog{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px;border-bottom:1px solid #2a3137;font-size:16px}
+.tog:last-child{border-bottom:0}
+.sw{appearance:none;-webkit-appearance:none;width:52px;height:30px;border-radius:15px;background:#3a434b;position:relative;flex:none;cursor:pointer;transition:background .15s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#dfe5ea;transition:left .15s}
+.sw:checked{background:#1e9e52}.sw:checked::after{left:25px}
+.map{background:var(--lcd);border:1px solid var(--edge);border-radius:12px;overflow:hidden}
+.map svg{display:block;width:100%;height:auto}
+.mfoot{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;font-size:13px;color:var(--mute);border-top:1px solid #1f262c}
+.ftab{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}
+.ftab td{padding:8px 4px;border-bottom:1px solid #2a3137}
+.ftab td:last-child{text-align:right;font-family:"Share Tech Mono";color:var(--cy);font-size:17px}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0}
+</style>
+<section id="vPlan">
+ <div id="plan">
+  <div class="panel screw">
+   <div class="ph"><h2>Flugplanung</h2><span class="lab" id="planMode"></span></div>
+   <div class="who"><b id="pCs">D-EABC</b><span id="pInfo">C152</span><button id="bEditProf">Profil</button></div>
+   <div class="kinds" id="kinds"><button data-v="circuit" aria-pressed="true"><b>Platzrunde</b><span>Rollen, Start, Platzrunde, Landung</span></button><button data-v="flight" aria-pressed="false"><b>Überlandflug</b><span>Abflug, FIS, Anflug mit Kontrollzone</span></button></div>
+   <div class="fields">
+    <label class="f"><span>Startflugplatz</span><select id="sDep"><option value="EDMJ">EDMJ Jesenwang · Radio</option><option value="EDJA">EDJA Memmingen · Turm</option></select></label>
+    <label class="f" id="wArr"><span>Zielflugplatz</span><select id="sArr"><option value="EDJA">EDJA Memmingen · Turm</option><option value="EDMJ">EDMJ Jesenwang · Radio</option></select></label>
+   </div>
+   <div class="tog" id="wFis"><span>FIS unterwegs (Langen Information)</span><input type="checkbox" class="sw" id="sFis" checked aria-label="FIS unterwegs nutzen"></div>
+   <button class="btn go" id="bStart" style="width:100%;margin-top:14px;min-height:56px">Triebwerk an – Szenario starten</button>
+   <p class="note">Sprache, Modus, Tempo und mehr: Zahnrad oben rechts.</p>
+  </div>
+  <div class="panel screw">
+   <div class="ph"><h2 id="rTitle">Route</h2><span class="lab">MAP</span></div>
+   <div class="map"><svg id="rMap" viewBox="0 0 400 200" role="img" aria-label="Streckenskizze"></svg><div class="mfoot"><span>N ↑</span><span id="rDist"></span></div></div>
+   <table class="ftab" id="rFreq"></table>
+   <p class="note">Frequenzen nach öffentlichen Quellen, Stand kann veraltet sein. Meldepunkt ECHO bei Memmingen ist fiktiv. Nur zum Funktraining – nicht für die Flugvorbereitung.</p>
+  </div>
+ </div>
+</section>
+
+<!-- ===== Cockpit ===== -->
+<style>
+#vFly{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:16px}
+@media(max-width:899px){#vFly{grid-template-columns:minmax(0,1fr)}#vFly>.col{display:contents}#vFly .sit{order:1}#vFly .radio{order:2}#vFly .fb{order:3}#vFly .mfd{order:4}#vFly .knee{order:5}}
+.col{display:flex;flex-direction:column;gap:16px}
+.ann{display:flex;gap:6px;flex-wrap:wrap}
+.ann i{font-style:normal;font-family:"Barlow Condensed";font-size:13px;letter-spacing:.06em;padding:3px 8px;border-radius:4px;background:#0d1012;color:#4b555d;border:1px solid #262d33}
+.ann i.on-g{color:#071a0e;background:var(--grn);border-color:var(--grn);box-shadow:0 0 10px rgba(62,224,122,.5)}
+.ann i.on-r{color:#2a0703;background:var(--red);border-color:var(--red);box-shadow:0 0 10px rgba(255,68,51,.6)}
+.ann i.on-a{color:#2a1a00;background:var(--amb);border-color:var(--amb)}
+.lcd{background:var(--lcd);border:2px solid #000;box-shadow:inset 0 0 0 1px #2d353c,inset 0 8px 18px rgba(0,0,0,.8);border-radius:8px;padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px}
+.lcd small{display:block;font-family:"Barlow Condensed";font-size:12px;letter-spacing:.06em;color:#5f6b75}
+.act{font-size:clamp(24px,7vw,32px);color:var(--grn);line-height:1;text-shadow:0 0 8px rgba(62,224,122,.35)}
+.sby{font-size:clamp(20px,5.5vw,28px);color:var(--cy);line-height:1;text-align:right}
+.swap{background:linear-gradient(#3a434b,#252b31);border:1px solid #000;color:#fff;border-radius:8px;min-width:52px;min-height:46px;font-size:20px;box-shadow:inset 0 1px 0 #56616a}
+.stn{font-size:14px;color:var(--amb);margin:6px 2px 0;min-height:21px;font-family:"Barlow Condensed";letter-spacing:.03em}
+.tune{display:flex;gap:8px;margin-top:10px}
+.tune input{flex:1;background:var(--lcd);border:1px solid var(--edge);color:var(--cy);border-radius:8px;padding:8px 10px;min-height:48px;font-family:"Share Tech Mono";font-size:22px}
+.tune button,.xp button{background:linear-gradient(#3a434b,#252b31);border:1px solid #000;color:#fff;border-radius:8px;padding:0 14px;min-height:48px;box-shadow:inset 0 1px 0 #56616a}
+.xp{display:flex;gap:10px;align-items:center;margin-top:12px;border-top:1px solid #2d353c;padding-top:12px}
+.xp input{width:110px;background:var(--lcd);border:1px solid var(--edge);color:var(--amb);border-radius:8px;padding:6px 10px;min-height:48px;font-family:"Share Tech Mono";font-size:26px;text-align:center;letter-spacing:.08em}
+.ptt{margin-top:14px;width:100%;min-height:92px;border-radius:16px;border:2px solid #000;background:radial-gradient(120% 140% at 50% 0%,#ff6a52,#c62d1b 60%,#8e1d10);color:#fff;font-weight:700;font-size:22px;touch-action:manipulation;user-select:none;-webkit-user-select:none;box-shadow:0 6px 0 #4d0f07,inset 0 2px 0 rgba(255,255,255,.25);font-family:"Barlow Condensed";letter-spacing:.04em}
+.ptt.on{transform:translateY(4px);box-shadow:0 2px 0 #4d0f07,0 0 24px rgba(255,68,51,.7)}
+.ptt:disabled{background:#3a2522;color:#9a7c78;box-shadow:none;cursor:not-allowed}
+.ptt small{display:block;font-family:Barlow;font-weight:500;font-size:14px;letter-spacing:0;opacity:.9}
+.typed{display:flex;gap:8px;margin-top:12px}
+.typed input{flex:1;border:1px solid var(--edge);background:var(--lcd);border-radius:9px;padding:8px 12px;min-height:50px}
+.typed button{background:#e8ecef;color:#0b0e10;border:0;border-radius:9px;padding:0 18px;font-weight:700;min-height:50px}
+.partial{font-size:15px;color:var(--grn);min-height:22px;margin-top:8px;font-family:"Share Tech Mono"}
+.mic{margin-top:8px;background:#2a1d05;border:1px solid #6b4a10;color:#ffdca0;border-radius:9px;padding:10px 12px;font-size:15px;line-height:1.45}
+.mic a{color:var(--cy)}
+.mic.flash{animation:fl .8s}
+@keyframes fl{0%{background:#6b4a10}100%{background:#2a1d05}}
+.eng{font-size:12px;color:#66727c;margin-top:6px}
+.sit{border-left:4px solid var(--mag)}
+.sit .k{display:flex;justify-content:space-between;gap:10px}
+.sit h2{font-size:30px;margin:6px 0}
+.sit p{margin:0;font-size:17px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.acts button{border:1px solid var(--edge);background:var(--bezel);border-radius:9px;padding:6px 12px;min-height:44px}
+.box{margin-top:10px;padding:10px 12px;border-radius:9px;background:var(--lcd);border:1px solid #2d353c;font-size:15px}
+.bar{height:6px;background:#0d1012;border-radius:3px;margin-top:12px;overflow:hidden;border:1px solid #262d33}
+.bar i{display:block;height:100%;background:var(--mag);width:0;transition:width .3s}
+.mfd{padding:0;overflow:hidden}
+.mfd .hd{display:flex;justify-content:space-between;padding:10px 14px;border-bottom:1px solid #000;background:#14181b}
+.log{background:var(--lcd);height:380px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:12px}
+.msg{max-width:88%;padding:8px 12px;border-radius:10px;font-size:15px;line-height:1.4}
+.msg b{display:block;font-family:"Barlow Condensed";font-weight:600;font-size:13px;letter-spacing:.04em;opacity:.85}
+.msg.atc{background:#06202a;color:#c9f2ff;align-self:flex-start;border:1px solid #11475a}
+.msg.oth{background:#121619;color:#99a5ae;align-self:flex-start;font-size:14px;border:1px solid #1f262c}
+.msg.me{background:#0a2414;color:#cdf7dc;align-self:flex-end;border:1px solid #1b5a33}
+.msg.sys{align-self:center;color:#6f7b85;font-size:13px;background:none;text-align:center}
+.msg .rev{background:none;border:1px solid #11475a;color:var(--cy);border-radius:6px;font-size:13px;padding:2px 8px;margin-top:4px}
+.fb h3{font-size:21px;margin-bottom:8px}
+.fb ul{list-style:none;padding:0;margin:0;display:grid;gap:4px}
+.fb li{display:flex;gap:8px;font-size:15px}
+.fb li::before{content:"";flex:none;width:14px;height:14px;border-radius:3px;margin-top:4px;background:var(--ok);box-shadow:0 0 6px rgba(62,224,122,.5)}
+.fb li.no::before{background:var(--bad);box-shadow:0 0 6px rgba(255,90,71,.5)}
+.fb li.q.no::before{background:var(--amb);box-shadow:none}
+.fb .mod{margin-top:10px;font-size:15px;padding:8px 10px;border-radius:8px;background:var(--lcd);border:1px solid #2d353c}
+.knee table{width:100%;border-collapse:collapse;font-size:15px}
+.knee td{padding:6px 2px;border-bottom:1px solid #2d353c}
+.knee td:last-child{text-align:right;font-family:"Share Tech Mono";color:var(--cy)}
+.knee textarea{width:100%;min-height:90px;margin-top:10px;border:1px solid var(--edge);border-radius:9px;padding:8px;background:#e9e4d4;color:#222;font-family:"Share Tech Mono";resize:vertical}
+</style>
+<section id="vFly" class="hidden">
+ <div class="col">
+  <div class="panel radio screw">
+   <div class="ph" style="margin:4px 0 10px"><span class="cond" style="font-size:18px;letter-spacing:.06em;padding-left:14px">COM 1</span><div class="ann"><i id="aRx">RX</i><i id="aTx">TX</i><i id="aXp">XPDR</i></div></div>
+   <div class="lcd"><div><small>ACTIVE</small><span class="act mono" id="fAct">122.000</span></div><button class="swap" id="bSwap" aria-label="Aktiv und Standby tauschen">⇄</button><div style="text-align:right"><small>STBY</small><span class="sby mono" id="fSby">118.000</span></div></div>
+   <div class="stn" id="fStn"></div>
+   <div class="tune"><input id="iSby" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" maxlength="7" placeholder="STBY, z.B. 120055" aria-label="Standby-Frequenz" autocomplete="off"><button id="bSet">Rasten</button></div>
+   <div class="xp"><span class="lab">XPDR</span><input id="iXp" class="mono" maxlength="4" inputmode="numeric" pattern="[0-7]*" value="7000" aria-label="Transpondercode" autocomplete="off"><span class="lab">ALT</span></div>
+   <button class="ptt" id="bPtt"><span id="pttL">PTT</span><small id="pttS"></small></button>
+   <div class="partial" id="partial"></div>
+   <div class="mic hidden" id="micHelp"></div>
+   <form class="typed" id="fTyped"><input id="iTxt" enterkeyhint="send" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Funkspruch tippen…" autocomplete="off" aria-label="Funkspruch"><button>Senden</button></form>
+   <div class="eng" id="engine"></div>
+  </div>
+  <div class="panel knee">
+   <div class="ph"><h2>Kniebrett</h2><span class="lab">FREQ</span></div>
+   <table id="kFreq"></table>
+   <textarea id="kNote" placeholder="Notizen: Piste, QNH, Squawk, ATIS…" aria-label="Notizen"></textarea>
+  </div>
+ </div>
+ <div class="col">
+  <div class="panel sit">
+   <div class="k"><span class="lab" id="sitStep">SCHRITT 1</span><span class="lab" id="sitInfo"></span></div>
+   <h2 id="sitTitle"></h2>
+   <p id="sitText"></p>
+   <div class="acts" id="sitActs"><button id="bHint">Hinweis</button><button id="bModel">Musterlösung</button><button id="bRepeat">Letzten Spruch wiederholen</button></div>
+   <div class="box hidden" id="sitBox"></div>
+   <div class="bar"><i id="prog"></i></div>
+  </div>
+  <div class="panel mfd"><div class="hd"><span class="lab">FUNKVERKEHR</span><button class="lab" id="bAbort" style="background:none;border:1px solid var(--edge);border-radius:7px;padding:4px 10px;min-height:36px">Szenario beenden</button></div><div class="log" id="log" aria-live="polite"></div></div>
+  <div class="panel fb hidden" id="fb"></div>
+ </div>
+</section>
+
+<!-- ===== Debriefing ===== -->
+<style>
+.score{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+.gauge{width:150px;height:150px;flex:none}
+.score p{margin:0;color:#c3ccd4;flex:1 1 260px}
+.drow{border-bottom:1px solid #2d353c;padding:12px 0}
+.drow h3{font-size:20px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.drow h3 span{font-family:Barlow;font-size:14px;color:var(--mute);font-weight:500}
+.drow p{margin:4px 0;font-size:15px}
+.miss{color:var(--bad)}.qm{color:var(--amb)}
+.dacts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+</style>
+<section id="vDeb" class="hidden">
+ <div class="panel screw"><div class="score"><svg class="gauge" id="dGauge" viewBox="0 0 120 120"></svg><div><h2 style="font-size:30px;margin-bottom:6px">Debriefing</h2><p id="dSum"></p></div></div></div>
+ <div class="panel" style="margin-top:16px"><div id="dList"></div>
+ <div class="dacts"><button class="btn go" id="bAgain">Gleiches Szenario nochmal</button><button class="btn" id="bNew">Zur Flugplanung</button><button class="btn" id="bToProf">Statistik ansehen</button></div></div>
+</section>
+
+<!-- ===== Profil ===== -->
+<style>
+#vProf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px}
+@media(max-width:860px){#vProf{grid-template-columns:minmax(0,1fr)}}
+.lic{display:flex;gap:14px;align-items:center;background:linear-gradient(135deg,#0f2a1b,#0b1a12);border:1px solid #1f6b3e;border-radius:12px;padding:14px;margin-bottom:14px}
+.lic .av{width:58px;height:58px;border-radius:50%;background:#0b0e10;border:2px solid var(--grn);display:grid;place-items:center;font-family:"Barlow Condensed";font-size:24px;color:var(--grn);flex:none}
+.lic b{font-size:22px;font-family:"Barlow Condensed";display:block}
+.lic span{color:#a9c9b5;font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--lcd);border:1px solid var(--edge);border-radius:10px;padding:10px 12px}
+.kpi b{display:block;font-family:"Share Tech Mono";font-size:30px;color:var(--grn);line-height:1.1}
+.bars{display:flex;align-items:flex-end;gap:6px;height:130px;background:var(--lcd);border:1px solid var(--edge);border-radius:10px;padding:10px}
+.bars div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%;font-size:11px;color:var(--mute)}
+.bars div i{display:block;width:100%;border-radius:3px 3px 0 0;background:linear-gradient(#3ee07a,#1a7a42);min-height:2px}
+.errs{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.errs li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;font-size:15px}
+.errs li i{grid-column:1/-1;display:block;height:6px;border-radius:3px;background:var(--amb)}
+.hist{width:100%;border-collapse:collapse;font-size:14px}
+.hist td{padding:7px 4px;border-bottom:1px solid #2d353c}
+.hist td:last-child{text-align:right;font-family:"Share Tech Mono";color:var(--grn)}
+.empty{color:var(--mute);font-size:15px;padding:10px 0}
+</style>
+<section id="vProf" class="hidden">
+ <div class="panel screw">
+  <div class="ph"><h2>Pilotenprofil</h2><span class="lab">PILOT</span></div>
+  <div class="lic"><div class="av" id="pfAv">P</div><div><b id="pfName">Pilot</b><span id="pfLine"></span></div></div>
+  <div class="fields">
+   <label class="f"><span>Name</span><input id="prName" autocomplete="off" placeholder="Vorname"></label>
+   <label class="f"><span>Rufzeichen</span><input id="prCs" class="mono" autocomplete="off" spellcheck="false" autocapitalize="characters"></label>
+   <label class="f"><span>Luftfahrzeugmuster</span><input id="prType" autocomplete="off"></label>
+   <label class="f"><span>Heimatflugplatz</span><select id="prHome"><option value="EDMJ">EDMJ Jesenwang</option><option value="EDJA">EDJA Memmingen</option></select></label>
+   <label class="f"><span>Lizenz</span><select id="prLic"><option>Flugschüler</option><option selected>PPL(A)</option><option>LAPL(A)</option><option>CPL/ATPL in Ausbildung</option></select></label>
+   <label class="f"><span>Sprechfunkzeugnis</span><select id="prRadio"><option>BZF I</option><option>BZF II</option><option>AZF</option><option>noch keins</option></select></label>
+  </div>
+  <p class="note">Wird nur auf diesem Gerät gespeichert.</p>
+ </div>
+ <div class="panel screw">
+  <div class="ph"><h2>Statistik</h2><span class="lab">LOGBUCH</span></div>
+  <div class="kpis"><div class="kpi"><span class="lab">FLÜGE</span><b id="stN">0</b></div><div class="kpi"><span class="lab">SCHNITT</span><b id="stAvg">–</b></div><div class="kpi"><span class="lab">BESTER</span><b id="stBest">–</b></div></div>
+  <span class="lab">LETZTE FLÜGE · PUNKTZAHL</span>
+  <div class="bars" id="stBars" style="margin:6px 0 16px"></div>
+  <span class="lab">HÄUFIGSTE FEHLER</span>
+  <ul class="errs" id="stErr" style="margin:8px 0 16px"></ul>
+  <span class="lab">LOGBUCH</span>
+  <table class="hist" id="stHist" style="margin-top:6px"></table>
+  <div class="dacts"><button class="btn warn" id="bReset">Statistik löschen</button></div>
+  <div class="box hidden" id="resetBox">Wirklich alle Flüge löschen? <button class="btn warn" id="bResetY" style="min-height:40px;margin-left:8px">Ja, löschen</button> <button class="btn" id="bResetN" style="min-height:40px">Abbrechen</button></div>
+ </div>
+</section>
+</main>
+
+<!-- ===== Einstellungen (Sheet) ===== -->
+<style>
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:40}
+.sheet{position:fixed;z-index:41;right:0;top:0;bottom:0;width:min(440px,100%);background:#15191c;border-left:1px solid var(--edge);padding:calc(16px + env(safe-area-inset-top)) 18px calc(16px + env(safe-area-inset-bottom));overflow-y:auto;box-shadow:-10px 0 30px rgba(0,0,0,.5)}
+.sheet h2{font-size:26px}
+.seg{display:flex;border:1px solid var(--edge);border-radius:9px;overflow:hidden;background:var(--lcd)}
+.seg button{flex:1;min-height:46px;border:0;background:none;padding:6px 10px}
+.seg button[aria-pressed=true]{background:#0f2a1b;color:var(--grn);box-shadow:inset 0 0 0 1px #1f6b3e}
+.grp{margin-top:18px}
+.grp>.lab{display:block;margin-bottom:6px}
+input[type=range]{width:100%;accent-color:var(--grn);min-height:40px}
+.tip{font-size:13px;color:var(--mute);margin:4px 0 0}
+</style>
+<div class="scrim hidden" id="scrim"></div>
+<aside class="sheet hidden" id="sheet" aria-label="Einstellungen">
+ <div class="ph"><h2>Einstellungen</h2><button class="btn" id="bClose" style="min-height:44px">Fertig</button></div>
+ <div class="grp"><span class="lab">FUNKSPRACHE</span><div class="seg" id="sLang"><button data-v="de">Deutsch</button><button data-v="en">English</button></div><p class="tip" id="langTip">Gilt ab dem nächsten Szenario.</p></div>
+ <div class="grp"><span class="lab">MODUS</span><div class="seg" id="sMode"><button data-v="learn">Lernen</button><button data-v="exam">Prüfung</button></div><p class="tip">Lernen: Hinweise und Feedback nach jedem Spruch. Prüfung: Auswertung erst am Ende.</p></div>
+ <div class="grp"><span class="lab">SPRACHEINGABE</span><div class="seg" id="sInput"><button data-v="auto">Sprechtaste</button><button data-v="keyboard">Tastatur-Diktat</button></div><p class="tip">„Sprechtaste“ nutzt die Spracherkennung des Browsers bzw. von Claude. „Tastatur-Diktat“ nutzt das Mikrofon der Handytastatur.</p></div>
+ <div class="grp"><span class="lab">SPRECHTEMPO LOTSE <span id="rateV"></span></span><input type="range" id="sRate" min="0.8" max="1.4" step="0.1" value="1"></div>
+ <div class="grp">
+  <div class="tog"><span>Lotsenstimme abspielen</span><input type="checkbox" class="sw" id="sVoice" checked></div>
+  <div class="tog"><span>Text der Gegenstelle anzeigen</span><input type="checkbox" class="sw" id="sTxt" checked></div>
+  <div class="tog"><span>Funkrauschen</span><input type="checkbox" class="sw" id="sFx" checked></div>
+  <div class="tog"><span>Anderer Verkehr auf der Frequenz</span><input type="checkbox" class="sw" id="sAmb" checked></div>
+  <div class="tog"><span>Stationsname unter der Frequenz (Lernhilfe)</span><input type="checkbox" class="sw" id="sStn" checked></div>
+ </div>
+ <p class="tip" style="margin-top:16px">Änderungen wirken sofort – auch mitten im Flug.</p>
+</aside>
+
+<script>
+// ===== Funk-Engine: Normalisierung, Parser, Szenarien, Bewertung (ohne KI) =====
+const PHON={alpha:'a',alfa:'a',bravo:'b',charlie:'c',delta:'d',echo:'e',foxtrot:'f',golf:'g',hotel:'h',india:'i',juliett:'j',juliet:'j',kilo:'k',lima:'l',mike:'m',november:'n',oscar:'o',papa:'p',quebec:'q',romeo:'r',sierra:'s',tango:'t',uniform:'u',victor:'v',whiskey:'w',whisky:'w',xray:'x',yankee:'y',zulu:'z'};
+const PHON_W={};Object.entries(PHON).forEach(([w,l])=>{if(!PHON_W[l])PHON_W[l]=w});PHON_W.x='x-ray';
+const DIGW={zero:0,null:0,one:1,eins:1,two:2,zwo:2,zwei:2,three:3,tree:3,drei:3,four:4,fower:4,vier:4,five:5,fife:5,fuenf:5,six:6,sechs:6,seven:7,sieben:7,eight:8,acht:8,nine:9,niner:9,neun:9};
+const TEENS={ten:10,zehn:10,eleven:11,elf:11,twelve:12,zwoelf:12,thirteen:13,dreizehn:13,fourteen:14,vierzehn:14,fifteen:15,fuenfzehn:15,sixteen:16,sechzehn:16,seventeen:17,siebzehn:17,eighteen:18,achtzehn:18,nineteen:19,neunzehn:19};
+const TENS={twenty:20,zwanzig:20,thirty:30,dreissig:30,forty:40,vierzig:40,fifty:50,fuenfzig:50,sixty:60,sechzig:60,seventy:70,siebzig:70,eighty:80,achtzig:80,ninety:90,neunzig:90};
+const DEC=new Set(['decimal','komma','point','dezimal','punkt']);
+const UNITS_DE={ein:1,eins:1,zwei:2,zwo:2,drei:3,vier:4,fuenf:5,sechs:6,sieben:7,acht:8,neun:9};
+
+// Schreibvarianten, wie Spracherkennungen das ICAO-Alphabet ausgeben
+const PHON_VAR={alfa:'alpha',alpa:'alpha',alpher:'alpha',brawo:'bravo',bravo:'bravo',charly:'charlie',charli:'charlie',tschali:'charlie',tscharli:'charlie',tschärli:'charlie',scharli:'charlie',schali:'charlie',sharly:'charlie',sharlie:'charlie',charley:'charlie',delter:'delta',eko:'echo',eco:'echo',ecko:'echo',ekko:'echo',ego:'echo',foxtrott:'foxtrot',foxrot:'foxtrot',fox:'foxtrot',golf:'golf',hotell:'hotel',india:'india',indien:'india',julia:'juliett',julie:'juliett',juliet:'juliett',juliette:'juliett',kilo:'kilo',kilow:'kilo',lima:'lima',maik:'mike',meik:'mike',maic:'mike',maike:'mike',novembre:'november',nowember:'november',oskar:'oscar',oscar:'oscar',papa:'papa',quebeck:'quebec',kebek:'quebec',kebeck:'quebec',kebec:'quebec',quebek:'quebec',romeo:'romeo',sierra:'sierra',siera:'sierra',sierre:'sierra',tango:'tango',uniform:'uniform',uniforme:'uniform',viktor:'victor',victor:'victor',wiskey:'whiskey',wisky:'whiskey',whisky:'whiskey',whiskey:'whiskey',xray:'xray',exray:'xray',eksrei:'xray',yankee:'yankee',yanki:'yankee',yanky:'yankee',jenki:'yankee',jenkie:'yankee',yankie:'yankee',janki:'yankee',sulu:'zulu',zulu:'zulu',zoulou:'zulu'};
+// Wörter, die nie zu Buchstaben umgedeutet werden dürfen
+const NO_FUZZ=new Set(['final','start','piste','radio','info','turm','tower','langen','memmingen','jesenwang','landung','links','left','right','rechts','echt','eine','einen','eins','vier','acht','neun','null','zwei','drei','sechs','halte','hotels','golfs','delle','alle','alpen','bravour','india','kino','lina','lila','mine','tanga','papst','ende','gold','gelb','gelt','hold','held','kilos','apron','meile','miles','meilen','feet','fuss','knoten','grad','nach','von','from','tango','squawk','nummer','number','frei','clear','base']);
+function lev(a,b){if(Math.abs(a.length-b.length)>1)return 9;const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;
+  for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
+function canonPhon(t){if(PHON[t])return[t];if(PHON_VAR[t])return[PHON_VAR[t]];if(!/^[a-z]+$/.test(t))return[t];
+  // zusammengeschriebene Folgen wie "deltabravo"
+  if(t.length>=8){const keys=[...Object.keys(PHON),...Object.keys(PHON_VAR)].sort((a,b)=>b.length-a.length);
+    const split=(s)=>{if(!s)return[];for(const k of keys)if(s.startsWith(k)){const r=split(s.slice(k.length));if(r)return[PHON[k]?k:PHON_VAR[k],...r]}return null};
+    const r=split(t);if(r&&r.length>1)return r}
+  if(t.length>=4&&!NO_FUZZ.has(t)){for(const k of Object.keys(PHON))if(k[0]===t[0]&&k.length>=4&&lev(t,k)===1)return[k]}
+  return[t]}
+function deumlaut(s){return s.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss')}
+
+function normalize(raw){
+  let s=deumlaut(raw);
+  s=s.replace(/x-ray|x ray|ex ray|ex-ray/g,'xray').replace(/(\d),(\d)/g,'$1.$2').replace(/(\d)\.(?!\d)/g,'$1 ');
+  s=s.replace(/[^a-z0-9. ]+/g,' ').replace(/\.(?!\d)/g,' ').replace(/(^|\s)\.(\d)/g,'$1 . $2');
+  // deutsche Zusammensetzungen: fuenfundzwanzig, tausend...
+  s=s.replace(/\b(ein|eins|zwei|zwo|drei|vier|fuenf|sechs|sieben|acht|neun)und(zwanzig|dreissig|vierzig|fuenfzig|sechzig|siebzig|achtzig|neunzig)\b/g,(m,u,t)=>String(UNITS_DE[u]+TENS[t]));
+  s=s.replace(/\b(ein|eins|zwei|zwo|drei|vier|fuenf|sechs|sieben|acht|neun)tausend(?:(ein|eins|zwei|zwo|drei|vier|fuenf|sechs|sieben|acht|neun)hundert)?\b/g,(m,a,b)=>String(UNITS_DE[a]*1000+(b?UNITS_DE[b]*100:0)));
+  s=s.replace(/\b(ein|eins|zwei|zwo|drei|vier|fuenf|sechs|sieben|acht|neun)hundert\b/g,(m,a)=>String(UNITS_DE[a]*100));
+  let toks=s.split(/\s+/).filter(Boolean).flatMap(canonPhon);
+  // Wörter -> Ziffern
+  toks=toks.map(t=>t in DIGW?String(DIGW[t]):t in TEENS?String(TEENS[t]):DEC.has(t)?'.':t);
+  // twenty five -> 25
+  const t2=[];for(let i=0;i<toks.length;i++){const t=toks[i];if(t in TENS){const n=toks[i+1];if(n&&/^[1-9]$/.test(n)){t2.push(String(TENS[t]+ +n));i++}else t2.push(String(TENS[t]))}else t2.push(t)}
+  toks=t2;
+  // thousand/hundred
+  const t3=[];for(let i=0;i<toks.length;i++){const t=toks[i];
+    if((t==='thousand'||t==='tausend')&&t3.length&&/^\d$/.test(t3[t3.length-1])){let v=+t3.pop()*1000;const a=toks[i+1],b=toks[i+2];if(a&&/^\d$/.test(a)&&(b==='hundred'||b==='hundert')){v+=+a*100;i+=2}t3.push(String(v));t3.big=true;continue}
+    if((t==='hundred'||t==='hundert')&&t3.length&&/^\d$/.test(t3[t3.length-1])){t3.push(String(+t3.pop()*100));continue}
+    t3.push(t)}
+  // Einzelziffern zusammenziehen (eins zwo fuenf -> 125, 1 2 0 . 0 5 5 -> 120.055)
+  const out=[];let merge=false;
+  for(const t of t3){const last=out[out.length-1];
+    if(/^\d$/.test(t)&&merge&&last!==undefined&&/^[\d.]+$/.test(last)){out[out.length-1]=last+t;continue}
+    if(t==='.'){if(last!==undefined&&/^\d+$/.test(last)){out[out.length-1]=last+'.';merge=true}continue}
+    if(/^\d+\.$/.test(last||'')&&/^\d+$/.test(t)){out[out.length-1]=last+t;merge=true;continue}
+    out.push(t);merge=/^\d$/.test(t)}
+  return out;
+}
+
+function parse(raw){
+  const toks=normalize(raw);
+  const n=' '+toks.join(' ')+' ';
+  const nums=toks.filter(t=>/^\d+(\.\d+)?$/.test(t));
+  let seq='';for(const t of toks){if(PHON[t])seq+=PHON[t];else if(/^[a-z]$/.test(t))seq+=t;else seq+='|'}
+  const compact=deumlaut(raw).replace(/[^a-z0-9]/g,'');
+  return {raw,toks,n,nums,seq,compact};
+}
+
+function csInfo(cs){const c=deumlaut(cs).replace(/[^a-z0-9]/g,'');const abbr=c.length>3?c[0]+c.slice(-2):c;return{c,abbr}}
+function near(seq,c){if(c.length<5)return false;for(const part of seq.split('|'))for(let i=0;i+c.length<=part.length;i++){let d=0;for(let j=0;j<c.length;j++)if(part[i+j]!==c[j])d++;if(d<=1)return true}return false}
+function hasCs(p,ctx,full){const {c,abbr}=ctx.csN;if(p.seq.includes(c)||p.compact.includes(c)||near(p.seq,c))return 'full';if(!full&&(p.seq.includes(abbr)||p.compact.includes(abbr)))return 'abbr';return false}
+function has(p,...kws){return kws.some(k=>p.n.includes(' '+deumlaut(k)))}
+function numEq(p,target){const tt=String(target);const strip=x=>x.includes('.')?x.replace(/0+$/,'').replace(/\.$/,''):x;
+  return p.nums.some(x=>x===tt||strip(x)===strip(tt)||(tt.includes('.')&&x.includes('.')&&x.length>=6&&tt.startsWith(x)))}
+
+// ---- Daten ----
+const AIRPORTS={
+  EDMJ:{icao:'EDMJ',name:'Jesenwang',kind:'afis',elev:1861,rwys:[['07',71],['25',251]],pos:{de:'westlich',en:'west'},side:{de:'westlich',en:'west of'}},
+  EDJA:{icao:'EDJA',name:'Memmingen',kind:'ctl',elev:2077,rwys:[['06',62],['24',242]],pos:{de:'östlich',en:'east'}},
+};
+const STATIONS={
+  EDMJ_INFO:{freq:'120.055',name:{de:'Jesenwang Radio',en:'Jesenwang Radio'},words:[['jesenwang'],['radio']],src:'Jeppesen/learn-atc'},
+  EDJA_ATIS:{freq:'118.855',atis:true,name:{de:'Memmingen ATIS',en:'Memmingen ATIS'},words:[]},
+  EDJA_GND:{freq:'121.680',name:{de:'Memmingen Rollkontrolle',en:'Memmingen Ground'},words:[['memmingen'],['rollkontrolle','ground','rollfeld']]},
+  EDJA_TWR:{freq:'126.855',name:{de:'Memmingen Turm',en:'Memmingen Tower'},words:[['memmingen'],['turm','tower']]},
+  FIS:{freq:'126.950',name:{de:'Langen Information',en:'Langen Information'},words:[['langen'],['information','info']]},
+};
+const ATIS_LETTERS=['alpha','bravo','charlie','delta','echo','foxtrot','golf','hotel','india','kilo','lima','mike','oscar','papa','romeo','sierra','tango','uniform','victor','whiskey'];
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function squawk(){let s;do{s=Array.from({length:4},()=>rnd(0,7)).join('')}while(/^(7[0567]00|2000|0000|7000)$/.test(s));return s}
+
+function makeCtx(o){
+  const ctx={lang:o.lang,cs:o.cs.toUpperCase().trim(),type:o.type.trim()||'C152',kind:o.kind,dep:o.dep,arr:o.kind==='circuit'?o.dep:o.arr,fis:o.fis};
+  const cn=ctx.cs.replace(/[^A-Z0-9]/g,'');
+  ctx.ab=cn.length>3?(ctx.cs.includes('-')?cn[0]+'-'+cn.slice(-2):cn[0]+cn.slice(-2)):ctx.cs;
+  ctx.csN=csInfo(ctx.cs);
+  ctx.qnh=String(rnd(1006,1027));
+  const wind=rnd(0,1)?rnd(220,280):rnd(40,100);
+  ctx.wind={dir:String(Math.round(wind/10)*10).padStart(3,'0'),spd:String(rnd(3,12))};
+  ctx.windB={dir:String((Math.round(wind/10)+rnd(-1,1))*10).padStart(3,'0'),spd:String(Math.max(2,+ctx.wind.spd+rnd(-2,2)))};
+  ctx.rwy={};for(const k in AIRPORTS){const r=AIRPORTS[k].rwys;const d=a=>Math.abs(((wind-a+540)%360)-180);ctx.rwy[k]=d(r[0][1])<d(r[1][1])?r[0][0]:r[1][0]}
+  // Buchstabe, der nicht im Rufzeichen vorkommt
+  const used=new Set(ctx.csN.c.split(''));ctx.atis=ATIS_LETTERS.filter(w=>!used.has(PHON[w]))[rnd(0,9)];
+  ctx.sqF=squawk();ctx.sqT=squawk();ctx.sqG=squawk();
+  ctx.temp=rnd(4,22);ctx.dew=ctx.temp-rnd(3,9);
+  const tparts=ctx.type.match(/[a-z]+|\d+/gi)||[];ctx.typeKw=[...tparts.map(x=>x.toLowerCase()),deumlaut(ctx.type).replace(/[^a-z0-9]/g,'')];
+  if(/^c\d/i.test(ctx.type))ctx.typeKw.push('cessna');
+  ctx.typeSay=/^C\d{3}$/i.test(ctx.type)?'Cessna '+ctx.type.slice(1):ctx.type;
+  return ctx;
+}
+
+// ---- Prüfbausteine ----
+const L=(de,en)=>({de,en});
+const C={
+  cs:()=>({lab:'Rufzeichen genannt',lv:'core',f:(p,c)=>!!hasCs(p,c)}),
+  csFull:()=>({lab:'Volles Rufzeichen beim Erstanruf',lv:'q',f:(p,c)=>hasCs(p,c,true)==='full'}),
+  kw:(lab,lv,...k)=>({lab,lv,f:p=>has(p,...k)}),
+  num:(lab,lv,v,say)=>({lab,lv,f:p=>numEq(p,v),say}),
+  stn:key=>({lab:'Station angesprochen ('+STATIONS[key].name.de+')',lv:'q',f:p=>STATIONS[key].words.every(alts=>has(p,...alts))}),
+  type:()=>({lab:'Luftfahrzeugmuster genannt',lv:'q',f:(p,c)=>c.typeKw.some(k=>p.n.includes(' '+k+' ')||p.compact.includes(k))}),
+  alt:(v)=>({lab:'Flughöhe genannt',lv:'q',f:p=>numEq(p,v)||/ \d{3,5} (fuss|feet|ft) /.test(p.n)}),
+  atis:()=>({lab:'ATIS-Kennung bestätigt',lv:'q',f:(p,c)=>[`information ${c.atis}`,`info ${c.atis}`,`atis ${c.atis}`,`${c.atis} erhalten`,`${c.atis} received`,`mit ${c.atis}`,`with ${c.atis}`,`have ${c.atis}`].some(x=>p.n.includes(' '+x+' '))}),
+  xpdr:code=>({lab:'Transponder auf '+code+' gerastet',lv:'q',f:(p,c,ui)=>ui&&ui.xpdr===code}),
+};
+const KW={
+  taxi:['roll','taxi','abflug','departure','platzrunde','circuit','start'],
+  ready:['abflugbereit','startbereit','ready','bereit'],
+  takeoff:['starte','start','take off','takeoff','taking off','departing','rolle auf','line up','lining up','abflug'],
+  dw:['gegenanflug','downwind'],
+  final:['endanflug','final'],
+  vacated:['piste frei','piste verlassen','bahn frei','runway vacated','vacated','runway free'],
+  leave:['verlasse','leaving','wechsle','changing','frequenzwechsel','frequency change','change frequency'],
+  traffic:['in sicht','in sight','ausschau','looking','kein kontakt','negative contact','no contact'],
+  land:['landung','landing','land','einflug','enter','anflug','inbound','approach'],
+  pos:['meilen','miles','nm','westlich','oestlich','west','east','noerdlich','suedlich','north','south'],
+  park:['abstellplatz','vorfeld','apron','parking','stand','halle','hangar','tankstelle'],
+  hold:['rollhalt','holding'],
+  toClr:['start frei','cleared for take','cleared take'],
+  ldgClr:['landung frei','cleared to land'],
+};
+
+// ---- Szenario bauen ----
+function buildSteps(c){
+  const S=[];const A=c.ab,F=c.cs;const dep=AIRPORTS[c.dep],arr=AIRPORTS[c.arr];
+  const st=k=>STATIONS[k];const nm=k=>st(k).name;
+  const rd=c.rwy[c.dep],ra=c.rwy[c.arr];
+  const W=w=>L(`Wind ${w.dir} Grad ${w.spd} Knoten`,`wind ${w.dir} degrees ${w.spd} knots`);
+  const w1=W(c.wind),w2=W(c.windB);
+  const circDir=r=>(r==='24'||r==='07')?L('linke','left'):L('rechte','right');
+  const circuit=c.kind==='circuit';
+  const destDe=circuit?'Platzrunden':`VFR-Flug nach ${arr.name}`,destEn=circuit?'for circuits':`VFR to ${arr.name}`;
+  const destKw=circuit?['platzrunde','circuit','traffic pattern']:[deumlaut(arr.name)];
+  const atisW=cap(c.atis);
+
+  // ---------- Abflug unkontrolliert (Jesenwang) ----------
+  if(dep.kind==='afis'){
+    S.push({id:'d1',st:'EDMJ_INFO',title:'Rollinformationen',
+      sit:L(`Du sitzt in deiner ${c.type} (${F}) am Abstellplatz in ${dep.name}. Motor läuft, Checks erledigt. Hol dir die Rollinformationen.`,null),
+      hint:`Frequenz ${st('EDMJ_INFO').freq} rasten. Erstanruf: Station – volles Rufzeichen – Muster – Position – Absicht – Bitte.`,
+      model:L(`${nm('EDMJ_INFO').de}, ${F}, ${c.typeSay}, Abstellplatz, ${destDe}, erbitte Rollinformationen`,`${nm('EDMJ_INFO').en}, ${F}, ${c.typeSay}, parking area, ${destEn}, request taxi information`),
+      checks:[C.cs(),C.kw('Anliegen (Rollinformationen/Abflug)','core',...KW.taxi,'information','nach','vfr'),C.stn('EDMJ_INFO'),C.csFull(),C.type(),C.kw('Position genannt','q',...KW.park),C.kw('Absicht genannt','q',...destKw)],
+      reply:L(`${A}, Piste ${rd}, ${w1.de}, QNH ${c.qnh}`,`${A}, runway ${rd}, ${w1.en}, QNH ${c.qnh}`)});
+    S.push({id:'d2',st:'EDMJ_INFO',title:'Readback Rollinformationen',
+      sit:L(`Bestätige die erhaltenen Informationen (Readback).`,null),
+      hint:`Piste und QNH zurücklesen, Rufzeichen am Ende. Wind muss nicht zurückgelesen werden.`,
+      model:L(`Piste ${rd}, QNH ${c.qnh}, ${A}`,`Runway ${rd}, QNH ${c.qnh}, ${A}`),
+      checks:[C.cs(),C.num('Piste '+rd,'rb',rd,L(`Piste ${rd}`,`runway ${rd}`)),C.num('QNH '+c.qnh,'rb',c.qnh,L(`QNH ${c.qnh}`,`QNH ${c.qnh}`))]});
+    S.push({id:'d3',st:'EDMJ_INFO',title:'Abflugbereit',
+      sit:L(`Du bist zum Rollhalt Piste ${rd} gerollt, Motorprobelauf und Checks sind erledigt.`,null),
+      hint:`Abflugbereitschaft melden: Rufzeichen (kurz) – Position – abflugbereit.`,
+      model:L(`${A}, Rollhalt Piste ${rd}, abflugbereit`,`${A}, holding point runway ${rd}, ready for departure`),
+      checks:[C.cs(),C.kw('Abflugbereitschaft gemeldet','core',...KW.ready),C.num('Piste '+rd+' genannt','q',rd),C.kw('Position (Rollhalt) genannt','q',...KW.hold)],
+      reply:L(`${A}, Piste ${rd} frei, ${w2.de}`,`${A}, runway ${rd} clear, ${w2.en}`)});
+    S.push({id:'d4',st:'EDMJ_INFO',title:'Start melden',
+      sit:L(`Die Piste ist frei. Melde, dass du aufrollst und startest.`,null),
+      hint:`An unkontrollierten Plätzen gibt es keine Startfreigabe – du meldest deine Absicht.`,
+      model:L(`${A}, rolle auf Piste ${rd} und starte`,`${A}, lining up and taking off runway ${rd}`),
+      checks:[C.cs(),C.kw('Start/Aufrollen gemeldet','core',...KW.takeoff),C.num('Piste genannt','q',rd)]});
+    if(!circuit){
+      S.push({id:'d5',st:'EDMJ_INFO',title:'Platzrunde verlassen',
+        sit:L(`Du bist gestartet und hast die Platzrunde Richtung Westen verlassen. Melde dich ab.`,null),
+        hint:`Verlassen der Platzrunde melden und den Frequenzwechsel ankündigen.`,
+        model:L(`${A}, verlasse Platzrunde Richtung Westen, wechsle zu ${c.fis?'Langen Information':'Memmingen Turm'}`,`${A}, leaving the circuit to the west, changing to ${c.fis?'Langen Information':'Memmingen Tower'}`),
+        checks:[C.cs(),C.kw('Verlassen/Frequenzwechsel gemeldet','core',...KW.leave,'abflug','departing')],
+        reply:L(`${A}, Frequenzwechsel genehmigt`,`${A}, frequency change approved`)});
+    }
+  }
+
+  // ---------- Abflug kontrolliert (Memmingen) ----------
+  if(dep.kind==='ctl'){
+    S.push({id:'g1',st:'EDJA_GND',title:'Rollfreigabe',
+      sit:L(`Du stehst mit deiner ${c.type} (${F}) auf dem Vorfeld der Allgemeinen Luftfahrt in ${dep.name}. Hör zuerst die ATIS, dann ruf die Rollkontrolle.`,null),
+      hint:`ATIS ${st('EDJA_ATIS').freq}, danach Rollkontrolle ${st('EDJA_GND').freq}. Im Erstanruf die ATIS-Kennung nennen.`,
+      model:L(`${nm('EDJA_GND').de}, ${F}, ${c.typeSay}, Vorfeld Allgemeine Luftfahrt, ${destDe}, Information ${atisW}, erbitte Rollen`,`${nm('EDJA_GND').en}, ${F}, ${c.typeSay}, general aviation apron, ${destEn}, information ${atisW}, request taxi`),
+      checks:[C.cs(),C.kw('Anliegen (Rollen) genannt','core',...KW.taxi),C.stn('EDJA_GND'),C.csFull(),C.type(),C.kw('Position genannt','q',...KW.park,'allgemeine luftfahrt','general aviation'),C.kw('Absicht genannt','q',...destKw),C.atis()],
+      reply:L(`${A}, rollen Sie zum Rollhalt Piste ${rd}, QNH ${c.qnh}, Squawk ${c.sqG}`,`${A}, taxi to holding point runway ${rd}, QNH ${c.qnh}, squawk ${c.sqG}`),atisCheck:true});
+    S.push({id:'g2',st:'EDJA_GND',title:'Readback Rollfreigabe',
+      sit:L(`Lies die Rollfreigabe zurück und raste den Transpondercode.`,null),
+      hint:`Freigabegrenze (Rollhalt + Piste), QNH und Squawk zurücklesen.`,
+      model:L(`Rolle zum Rollhalt Piste ${rd}, QNH ${c.qnh}, Squawk ${c.sqG}, ${A}`,`Taxi to holding point runway ${rd}, QNH ${c.qnh}, squawk ${c.sqG}, ${A}`),
+      checks:[C.cs(),C.kw('Rollhalt (Freigabegrenze)','rb',...KW.hold),C.num('Piste '+rd,'rb',rd,L(`Rollhalt Piste ${rd}`,`holding point runway ${rd}`)),C.num('QNH '+c.qnh,'rb',c.qnh,L(`QNH ${c.qnh}`,`QNH ${c.qnh}`)),C.num('Squawk '+c.sqG,'rb',c.sqG,L(`Squawk ${c.sqG}`,`squawk ${c.sqG}`))]});
+    S.push({id:'g3',st:'EDJA_GND',title:'Übergabe an Turm',
+      sit:L(`Du rollst zum Rollhalt Piste ${rd}. Die Rollkontrolle meldet sich.`,null),
+      atcFirst:L(`${A}, rufen Sie Memmingen Turm auf 126.855`,`${A}, contact Memmingen Tower 126.855`),
+      hint:`Frequenz zurücklesen, dann wechseln.`,
+      model:L(`Memmingen Turm 126.855, ${A}`,`Memmingen Tower 126.855, ${A}`),
+      checks:[C.cs(),C.num('Frequenz 126.855','rb','126.855',L(`Memmingen Turm 126.855`,`Memmingen Tower 126.855`))]});
+    const toReply=circuit
+      ?L(`${A}, ${circDir(rd).de} Platzrunde Piste ${rd}, melden Sie Gegenanflug, Piste ${rd}, Start frei, ${w2.de}`,`${A}, ${circDir(rd).en}-hand circuit runway ${rd}, report downwind, runway ${rd}, cleared for take-off, ${w2.en}`)
+      :L(`${A}, Verlassen der Kontrollzone über ECHO, 3000 Fuß oder darunter, Piste ${rd}, Start frei, ${w2.de}`,`${A}, leave control zone via ECHO, 3000 feet or below, runway ${rd}, cleared for take-off, ${w2.en}`);
+    S.push({id:'t1',st:'EDJA_TWR',title:'Abflugbereit',
+      sit:L(`Du stehst am Rollhalt Piste ${rd}, Checks erledigt.`,null),
+      hint:`Turm ${st('EDJA_TWR').freq} rasten, Abflugbereitschaft melden.`,
+      model:L(`Memmingen Turm, ${A}, Rollhalt Piste ${rd}, abflugbereit`,`Memmingen Tower, ${A}, holding point runway ${rd}, ready for departure`),
+      checks:[C.cs(),C.kw('Abflugbereitschaft gemeldet','core',...KW.ready),C.stn('EDJA_TWR'),C.num('Piste genannt','q',rd),C.xpdr(c.sqG)],
+      reply:toReply});
+    S.push({id:'t2',st:'EDJA_TWR',title:'Readback Startfreigabe',
+      sit:L(`Lies die Freigabe zurück.`,null),
+      hint:circuit?`Platzrunde, Meldeauftrag, Piste und „Start frei“ zurücklesen.`:`Abflugroute (ECHO), Höhe, Piste und „Start frei“ zurücklesen. Startfreigaben immer vollständig mit Piste!`,
+      model:circuit?L(`${cap(circDir(rd).de)} Platzrunde, melde Gegenanflug, Piste ${rd}, Start frei, ${A}`,`${cap(circDir(rd).en)}-hand circuit, wilco downwind, runway ${rd}, cleared for take-off, ${A}`)
+        :L(`Verlasse Kontrollzone über ECHO, 3000 Fuß oder darunter, Piste ${rd}, Start frei, ${A}`,`Leave control zone via ECHO, 3000 feet or below, runway ${rd}, cleared for take-off, ${A}`),
+      checks:circuit?[C.cs(),C.kw('Platzrunde','rb','platzrunde','circuit'),C.num('Piste '+rd,'rb',rd,L(`Piste ${rd}`,`runway ${rd}`)),C.kw('„Start frei“','rb',...KW.toClr),C.kw('Meldeauftrag Gegenanflug','q',...KW.dw)]
+        :[C.cs(),C.kw('Abflugroute ECHO','rb','echo'),C.num('3000 Fuß oder darunter','rb','3000',L(`3000 Fuß oder darunter`,`3000 feet or below`)),C.num('Piste '+rd,'rb',rd,L(`Piste ${rd}`,`runway ${rd}`)),C.kw('„Start frei“','rb',...KW.toClr)]});
+    if(!circuit){
+      S.push({id:'t3',st:'EDJA_TWR',title:'ECHO – Kontrollzone verlassen',
+        sit:L(`Du bist gestartet und überfliegst jetzt ECHO am Rand der Kontrollzone.`,null),
+        hint:`Pflichtmeldepunkt melden.`,
+        model:L(`${A}, ECHO, verlasse Kontrollzone`,`${A}, ECHO, leaving control zone`),
+        checks:[C.cs(),C.kw('ECHO gemeldet','core','echo')],
+        reply:L(`${A}, Squawk 7000, Frequenzwechsel genehmigt`,`${A}, squawk 7000, frequency change approved`)});
+      S.push({id:'t4',st:'EDJA_TWR',title:'Readback Squawk',
+        sit:L(`Lies zurück und raste den Transponder.`,null),hint:`Squawk zurücklesen.`,
+        model:L(`Squawk 7000, ${A}`,`Squawk 7000, ${A}`),
+        checks:[C.cs(),C.num('Squawk 7000','rb','7000',L(`Squawk 7000`,`squawk 7000`))]});
+    }
+  }
+
+  // ---------- Strecke mit FIS ----------
+  if(!circuit&&c.fis){
+    const pos=dep.icao==='EDMJ'?L('5 Meilen westlich Jesenwang','5 miles west of Jesenwang'):L('5 Meilen östlich Memmingen','5 miles east of Memmingen');
+    const next=arr.kind==='ctl'?L('Memmingen Turm','Memmingen Tower'):L('Jesenwang Radio','Jesenwang Radio');
+    const sq0=dep.kind==='ctl'?'7000':null;
+    S.push({id:'f1',st:'FIS',title:'Erstanruf FIS',
+      sit:L(`Du bist auf Kurs Richtung ${arr.name}, 3000 ft. Ruf den Fluginformationsdienst für Verkehrsinformationen.`,null),
+      hint:`Langen Information ${st('FIS').freq}. In Deutschland üblich: kurzer Erstanruf (Station + Rufzeichen), Details nach Aufforderung.`,
+      model:L(`Langen Information, ${F}`,`Langen Information, ${F}`),
+      checks:[C.cs(),C.stn('FIS'),C.csFull(),...(sq0?[C.xpdr(sq0)]:[])],
+      reply:p=>has(p,'von','from','nach',' to','erbitte','request','meilen','miles','fuss','feet')?L(`${A}, Squawk ${c.sqF}, QNH ${c.qnh}`,`${A}, squawk ${c.sqF}, QNH ${c.qnh}`):L(`${F}, Langen Information`,`${F}, Langen Information`),
+      skip:p=>has(p,'von','from','nach',' to','erbitte','request','meilen','miles','fuss','feet')?1:0});
+    S.push({id:'f2',st:'FIS',title:'Flugdaten an FIS',
+      sit:L(`FIS hat geantwortet. Gib deine Flugdaten durch.`,null),
+      hint:`Muster – Flugregeln – von/nach – Position – Höhe – Bitte.`,
+      model:L(`${F}, ${c.typeSay}, VFR von ${dep.name} nach ${arr.name}, ${pos.de}, 3000 Fuß, erbitte Verkehrsinformationen`,`${F}, ${c.typeSay}, VFR from ${dep.name} to ${arr.name}, ${pos.en}, 3000 feet, request traffic information`),
+      checks:[C.cs(),C.kw('Anliegen/Flugdaten','core','von','from','nach','to','verkehrsinformation','traffic','information','request','erbitte','vfr'),C.type(),C.kw('Ziel genannt','q',deumlaut(arr.name)),C.kw('Position genannt','q',...KW.pos),C.alt('3000')],
+      reply:L(`${A}, Squawk ${c.sqF}, QNH ${c.qnh}`,`${A}, squawk ${c.sqF}, QNH ${c.qnh}`)});
+    S.push({id:'f3',st:'FIS',title:'Readback Squawk/QNH',
+      sit:L(`Lies zurück und raste den Transpondercode.`,null),hint:`Squawk und QNH zurücklesen.`,
+      model:L(`Squawk ${c.sqF}, QNH ${c.qnh}, ${A}`,`Squawk ${c.sqF}, QNH ${c.qnh}, ${A}`),
+      checks:[C.cs(),C.num('Squawk '+c.sqF,'rb',c.sqF,L(`Squawk ${c.sqF}`,`squawk ${c.sqF}`)),C.num('QNH '+c.qnh,'rb',c.qnh,L(`QNH ${c.qnh}`,`QNH ${c.qnh}`))]});
+    S.push({id:'f4',st:'FIS',title:'Verkehrsinformation',
+      sit:L(`Ein paar Minuten später meldet sich FIS bei dir.`,null),
+      atcFirst:L(`${A}, identifiziert. Verkehrsinformation: Diamond DA40, 2 Uhr, 4 Meilen, Gegenrichtung, 500 Fuß höher`,`${A}, identified. Traffic information: Diamond DA40, 2 o'clock, 4 miles, opposite direction, 500 feet above`),
+      hint:`Antworten mit „Halte Ausschau“ / „Looking out“ oder „Verkehr in Sicht“ / „Traffic in sight“.`,
+      model:L(`Halte Ausschau, ${A}`,`Looking out, ${A}`),
+      checks:[C.cs(),C.kw('Verkehrsinfo beantwortet','core',...KW.traffic),C.xpdr(c.sqF)]});
+    S.push({id:'f5',st:'FIS',title:'FIS verlassen',
+      sit:L(`Du näherst dich ${arr.name}. Melde dich bei FIS ab.`,null),
+      hint:`Verlassen der Frequenz melden und die nächste Station nennen.`,
+      model:L(`${A}, verlasse Frequenz, wechsle zu ${next.de}`,`${A}, leaving frequency, changing to ${next.en}`),
+      checks:[C.cs(),C.kw('Frequenzwechsel gemeldet','core',...KW.leave)],
+      reply:L(`${A}, Squawk 7000, Frequenzwechsel genehmigt`,`${A}, squawk 7000, frequency change approved`)});
+    S.push({id:'f6',st:'FIS',title:'Readback Squawk',
+      sit:L(`Lies zurück und raste den Transponder.`,null),hint:`Squawk zurücklesen.`,
+      model:L(`Squawk 7000, ${A}`,`Squawk 7000, ${A}`),
+      checks:[C.cs(),C.num('Squawk 7000','rb','7000',L(`Squawk 7000`,`squawk 7000`))]});
+  }
+
+  // ---------- Platzrunde / Anflug unkontrolliert ----------
+  const afisCircuit=(r)=>{
+    S.push({id:'c1',st:'EDMJ_INFO',title:'Gegenanflug',
+      sit:L(`Du bist im Gegenanflug Piste ${r}.`,null),hint:`Position in der Platzrunde melden.`,
+      model:L(`${A}, Gegenanflug Piste ${r}`,`${A}, downwind runway ${r}`),
+      checks:[C.cs(),C.kw('Gegenanflug gemeldet','core',...KW.dw),C.num('Piste genannt','q',r)],
+      reply:L(`${A}, Verkehr: eine Piper im Endanflug Piste ${r}`,`${A}, traffic: a Piper on final runway ${r}`)});
+    S.push({id:'c2',st:'EDMJ_INFO',title:'Verkehr bestätigen',
+      sit:L(`Beantworte die Verkehrsinformation.`,null),hint:`„Verkehr in Sicht“ / „Traffic in sight“ oder „Halte Ausschau“ / „Looking out“.`,
+      model:L(`Verkehr in Sicht, ${A}`,`Traffic in sight, ${A}`),
+      checks:[C.cs(),C.kw('Verkehrsinfo beantwortet','core',...KW.traffic)]});
+    S.push({id:'c3',st:'EDMJ_INFO',title:'Endanflug',
+      sit:L(`Die Piper ist gelandet und hat die Piste verlassen. Du drehst in den Endanflug Piste ${r}.`,null),hint:`Endanflug melden.`,
+      model:L(`${A}, Endanflug Piste ${r}`,`${A}, final runway ${r}`),
+      checks:[C.cs(),C.kw('Endanflug gemeldet','core',...KW.final),C.num('Piste genannt','q',r)],
+      reply:L(`${A}, Piste ${r} frei, ${w2.de}`,`${A}, runway ${r} clear, ${w2.en}`)});
+    S.push({id:'c4',st:'EDMJ_INFO',title:'Piste verlassen',
+      sit:L(`Du bist gelandet und hast die Piste verlassen.`,null),hint:`Melden, dass die Piste frei ist.`,
+      model:L(`${A}, Piste verlassen`,`${A}, runway vacated`),
+      checks:[C.cs(),C.kw('Piste verlassen gemeldet','core',...KW.vacated)],
+      reply:L(`${A}, verstanden`,`${A}, roger`),end:true});
+  };
+  if(arr.kind==='afis'){
+    if(!circuit){
+      S.push({id:'a1',st:'EDMJ_INFO',title:'Erstanruf Landung',
+        sit:L(`Du bist etwa 10 NM westlich von ${arr.name} in 3000 ft. Ruf den Platz für die Landeinformationen.`,null),
+        hint:`${nm('EDMJ_INFO').de} ${st('EDMJ_INFO').freq}. Station – volles Rufzeichen – Muster – Position – Höhe – Absicht.`,
+        model:L(`${nm('EDMJ_INFO').de}, ${F}, ${c.typeSay}, 10 Meilen westlich, 3000 Fuß, zur Landung, erbitte Landeinformationen`,`${nm('EDMJ_INFO').en}, ${F}, ${c.typeSay}, 10 miles west, 3000 feet, for landing, request landing information`),
+        checks:[C.cs(),C.kw('Absicht (Landung)','core',...KW.land),C.stn('EDMJ_INFO'),C.csFull(),C.type(),C.kw('Position genannt','q',...KW.pos),C.alt('3000')],
+        reply:L(`${A}, Piste ${ra}, ${w1.de}, QNH ${c.qnh}`,`${A}, runway ${ra}, ${w1.en}, QNH ${c.qnh}`)});
+      S.push({id:'a2',st:'EDMJ_INFO',title:'Readback Landeinformation',
+        sit:L(`Bestätige die Landeinformationen.`,null),hint:`Piste und QNH zurücklesen.`,
+        model:L(`Piste ${ra}, QNH ${c.qnh}, ${A}`,`Runway ${ra}, QNH ${c.qnh}, ${A}`),
+        checks:[C.cs(),C.num('Piste '+ra,'rb',ra,L(`Piste ${ra}`,`runway ${ra}`)),C.num('QNH '+c.qnh,'rb',c.qnh,L(`QNH ${c.qnh}`,`QNH ${c.qnh}`)),C.xpdr('7000')]});
+    }
+    afisCircuit(ra);
+  }
+
+  // ---------- Anflug / Platzrunde kontrolliert ----------
+  if(arr.kind==='ctl'){
+    if(!circuit){
+      S.push({id:'m1',st:'EDJA_TWR',title:'Erstanruf Turm',
+        sit:L(`Du bist etwa 10 NM östlich von ${arr.name} in 3000 ft, vor der Kontrollzone (Luftraum D, umgeben von einer TMZ). Hol dir die ATIS, dann ruf den Turm.`,null),
+        hint:`ATIS ${st('EDJA_ATIS').freq}, dann Turm ${st('EDJA_TWR').freq}. Station – Rufzeichen – Muster – von – Position – Höhe – ATIS – Absicht.`,
+        model:L(`Memmingen Turm, ${F}, ${c.typeSay}, VFR von ${dep.name}, 10 Meilen östlich des Platzes, 3000 Fuß, Information ${atisW}, zur Landung`,`Memmingen Tower, ${F}, ${c.typeSay}, VFR from ${dep.name}, 10 miles east of the field, 3000 feet, information ${atisW}, for landing`),
+        checks:[C.cs(),C.kw('Absicht (Landung/Einflug)','core',...KW.land),C.stn('EDJA_TWR'),C.csFull(),C.type(),C.kw('Position genannt','q',...KW.pos),C.alt('3000'),C.atis()],
+        reply:L(`${A}, Squawk ${c.sqT}, Einflug in die Kontrollzone über ECHO, 3000 Fuß oder darunter, Piste ${ra}, QNH ${c.qnh}, melden Sie ECHO`,`${A}, squawk ${c.sqT}, enter control zone via ECHO, 3000 feet or below, runway ${ra}, QNH ${c.qnh}, report ECHO`),atisCheck:true});
+      S.push({id:'m2',st:'EDJA_TWR',title:'Readback Einflugfreigabe',
+        sit:L(`Lies die Einflugfreigabe zurück und raste den Transponder.`,null),
+        hint:`Squawk, Einflugpunkt, Höhe, Piste, QNH zurücklesen; Meldeauftrag mit „wilco“/„melde“ bestätigen.`,
+        model:L(`Squawk ${c.sqT}, Einflug über ECHO, 3000 Fuß oder darunter, Piste ${ra}, QNH ${c.qnh}, melde ECHO, ${A}`,`Squawk ${c.sqT}, enter via ECHO, 3000 feet or below, runway ${ra}, QNH ${c.qnh}, wilco, ${A}`),
+        checks:[C.cs(),C.num('Squawk '+c.sqT,'rb',c.sqT,L(`Squawk ${c.sqT}`,`squawk ${c.sqT}`)),C.kw('Einflugpunkt ECHO','rb','echo'),C.num('3000 Fuß oder darunter','rb','3000',L(`3000 Fuß oder darunter`,`3000 feet or below`)),C.num('Piste '+ra,'rb',ra,L(`Piste ${ra}`,`runway ${ra}`)),C.num('QNH '+c.qnh,'rb',c.qnh,L(`QNH ${c.qnh}`,`QNH ${c.qnh}`))]});
+      S.push({id:'m3',st:'EDJA_TWR',title:'ECHO melden',
+        sit:L(`Du überfliegst ECHO.`,null),hint:`Meldepunkt melden.`,
+        model:L(`${A}, ECHO, 3000 Fuß`,`${A}, ECHO, 3000 feet`),
+        checks:[C.cs(),C.kw('ECHO gemeldet','core','echo'),C.xpdr(c.sqT)],
+        reply:L(`${A}, fliegen Sie in den ${circDir(ra).de}n Gegenanflug Piste ${ra} ein, melden Sie Gegenanflug`.replace('linken','linken').replace('rechten','rechten'),`${A}, join ${circDir(ra).en}-hand downwind runway ${ra}, report downwind`)});
+      S.push({id:'m4',st:'EDJA_TWR',title:'Readback Gegenanflug',
+        sit:L(`Lies die Anweisung zurück.`,null),hint:`Gegenanflug, Piste und Meldeauftrag bestätigen.`,
+        model:L(`${cap(circDir(ra).de)}r Gegenanflug Piste ${ra}, melde Gegenanflug, ${A}`,`Join ${circDir(ra).en}-hand downwind runway ${ra}, wilco, ${A}`),
+        checks:[C.cs(),C.kw('Gegenanflug','rb',...KW.dw),C.num('Piste '+ra,'rb',ra,L(`Gegenanflug Piste ${ra}`,`downwind runway ${ra}`))]});
+    }
+    S.push({id:'m5',st:'EDJA_TWR',title:'Gegenanflug',
+      sit:L(`Du bist im Gegenanflug Piste ${ra}.`,null),hint:`Gegenanflug melden.`,
+      model:L(`${A}, Gegenanflug Piste ${ra}`,`${A}, downwind runway ${ra}`),
+      checks:[C.cs(),C.kw('Gegenanflug gemeldet','core',...KW.dw),C.num('Piste genannt','q',ra),...(circuit?[C.xpdr(c.sqG)]:[])],
+      reply:L(`${A}, Nummer 1, melden Sie Endanflug`,`${A}, number 1, report final`)});
+    S.push({id:'m6',st:'EDJA_TWR',title:'Readback Nummer 1',
+      sit:L(`Bestätige.`,null),hint:`Reihenfolge und Meldeauftrag bestätigen.`,
+      model:L(`Nummer 1, melde Endanflug, ${A}`,`Number 1, wilco, ${A}`),
+      checks:[C.cs(),C.kw('Bestätigt (Nummer 1 / melde / wilco)','rb','nummer','number','wilco','melde','endanflug','final')]});
+    S.push({id:'m7',st:'EDJA_TWR',title:'Endanflug',
+      sit:L(`Du drehst in den Endanflug Piste ${ra}.`,null),hint:`Endanflug melden.`,
+      model:L(`${A}, Endanflug Piste ${ra}`,`${A}, final runway ${ra}`),
+      checks:[C.cs(),C.kw('Endanflug gemeldet','core',...KW.final),C.num('Piste genannt','q',ra)],
+      reply:L(`${A}, Piste ${ra}, Landung frei, ${w2.de}`,`${A}, runway ${ra}, cleared to land, ${w2.en}`)});
+    S.push({id:'m8',st:'EDJA_TWR',title:'Readback Landefreigabe',
+      sit:L(`Lies die Landefreigabe zurück.`,null),hint:`Piste und „Landung frei“ – immer vollständig zurücklesen.`,
+      model:L(`Piste ${ra}, Landung frei, ${A}`,`Runway ${ra}, cleared to land, ${A}`),
+      checks:[C.cs(),C.num('Piste '+ra,'rb',ra,L(`Piste ${ra}`,`runway ${ra}`)),C.kw('„Landung frei“','rb',...KW.ldgClr)]});
+    S.push({id:'m9',st:'EDJA_TWR',title:'Nach der Landung',
+      sit:L(`Du bist gelandet und rollst aus. Der Turm meldet sich.`,null),
+      atcFirst:L(`${A}, verlassen Sie die Piste nach links, rufen Sie Memmingen Rollkontrolle auf 121.680`,`${A}, vacate left, contact Memmingen Ground 121.680`),
+      hint:`Anweisung und Frequenz zurücklesen.`,
+      model:L(`Verlasse links, Rollkontrolle 121.680, ${A}`,`Vacate left, Ground 121.680, ${A}`),
+      checks:[C.cs(),C.num('Frequenz 121.680','rb','121.680',L(`Memmingen Rollkontrolle 121.680`,`Memmingen Ground 121.680`)),C.kw('Abrollrichtung (links)','q','links','left')]});
+    S.push({id:'m10',st:'EDJA_GND',title:'Rollen zum Abstellplatz',
+      sit:L(`Du hast die Piste verlassen.`,null),hint:`Rollkontrolle ${st('EDJA_GND').freq} rasten, Position und Bitte nennen.`,
+      model:L(`Memmingen Rollkontrolle, ${A}, Piste verlassen, erbitte Rollen zum Vorfeld Allgemeine Luftfahrt`,`Memmingen Ground, ${A}, runway vacated, request taxi to general aviation apron`),
+      checks:[C.cs(),C.kw('Anliegen (Rollen)','core',...KW.taxi,'vorfeld','apron'),C.stn('EDJA_GND'),C.kw('Position (Piste verlassen)','q',...KW.vacated)],
+      reply:L(`${A}, rollen Sie zum Vorfeld Allgemeine Luftfahrt`,`${A}, taxi to general aviation apron`)});
+    S.push({id:'m11',st:'EDJA_GND',title:'Readback Rollen',
+      sit:L(`Lies die Rollanweisung zurück.`,null),hint:`Freigabegrenze zurücklesen.`,
+      model:L(`Rolle zum Vorfeld Allgemeine Luftfahrt, ${A}`,`Taxi to general aviation apron, ${A}`),
+      checks:[C.cs(),C.kw('Freigabegrenze (Vorfeld)','rb','vorfeld','apron','abstellplatz','parking')],end:true});
+  }
+  return S;
+}
+
+function evaluate(step,p,ctx,ui){
+  const res=step.checks.map(ch=>({lab:ch.lab,lv:ch.lv,ok:!!ch.f(p,ctx,ui),say:ch.say}));
+  const core=res.filter(r=>r.lv==='core'&&!r.ok),rb=res.filter(r=>r.lv==='rb'&&!r.ok);
+  return {res,coreFail:core.length>0,csMissing:!res[0].ok,rbMissing:rb};
+}
+function isSayAgain(p){return has(p,'say again','wiederholen sie','bitte wiederholen','wiederholen')}
+
+const DIG={de:['null','eins','zwo','drei','vier','fünf','sechs','sieben','acht','neun'],en:['zero','one','two','three','four','five','six','seven','eight','niner']};
+function spell(s,lang){return s.replace(/-/g,'').split('').map(ch=>/\d/.test(ch)?DIG[lang][+ch]:cap(PHON_W[ch.toLowerCase()]||ch)).join(' ')}
+function altWords(n,lang){n=+n;const t=Math.floor(n/1000),h=Math.floor(n%1000/100);const d=DIG[lang];
+  const parts=[];if(t)parts.push(lang==='de'?d[t]+'tausend':d[t]+' thousand');if(h)parts.push(lang==='de'?d[h]+'hundert':d[h]+' hundred');return parts.join(' ')}
+function sayable(text,ctx,lang){
+  let s=text;
+  [ctx.cs,ctx.ab].sort((a,b)=>b.length-a.length).forEach(x=>{s=s.split(x).join(spell(x,lang))});
+  s=s.replace(/\bDA40\b/g,'D A 40');
+  s=s.replace(/(\d{3,5}) (Fuß|feet|ft)/g,(m,n,u)=>altWords(n,lang)+' '+(u==='ft'?'feet':u));
+  s=s.replace(/\bQNH\b/g,'Q N H').replace(/\bVFR\b/g,'V F R').replace(/\bTMZ\b/g,'T M Z').replace(/\bATIS\b/g,'Atis');
+  s=s.replace(/\d+(\.\d+)?/g,m=>m.split('').map(ch=>ch==='.'?(lang==='de'?'Komma':'decimal'):DIG[lang][+ch]).join(' '));
+  s=s.replace(/\b(ECHO|WHISKEY)\b/g,w=>cap(w.toLowerCase()));
+  return s;
+}
+function atisText(ctx){
+  const r=ctx.rwy.EDJA,w=ctx.wind,a=cap(ctx.atis);
+  return L(`Hier ist Memmingen Information ${a}. Piste in Benutzung ${r}. Wind ${w.dir} Grad ${w.spd} Knoten. Sicht über 10 Kilometer. Wenige Wolken in 4000 Fuß. Temperatur ${ctx.temp}, Taupunkt ${ctx.dew}. QNH ${ctx.qnh}. Bestätigen Sie beim Erstanruf Information ${a}.`,
+    `This is Memmingen Information ${a}. Runway in use ${r}. Wind ${w.dir} degrees ${w.spd} knots. Visibility 10 kilometres or more. Few clouds 4000 feet. Temperature ${ctx.temp}, dew point ${ctx.dew}. QNH ${ctx.qnh}. Acknowledge information ${a} on initial contact.`);
+}
+function ambient(ctx,key){
+  const r=ctx.rwy[key==='EDMJ_INFO'?'EDMJ':'EDJA'];
+  const T={
+    EDMJ_INFO:[[L(`D-EKMW, Gegenanflug Piste ${r}`,`D-EKMW, downwind runway ${r}`),L(`D-MW, verstanden`,`D-MW, roger`)],[L(`D-MOLI, Endanflug Piste ${r}`,`D-MOLI, final runway ${r}`),L(`D-LI, Piste ${r} frei`,`D-LI, runway ${r} clear`)]],
+    FIS:[[L(`Langen Information, D-ELSA, verlasse Frequenz`,`Langen Information, D-ELSA, leaving frequency`),L(`D-SA, Squawk 7000, Frequenzwechsel genehmigt`,`D-SA, squawk 7000, frequency change approved`)],[L(`D-EFRO, halte Ausschau`,`D-EFRO, looking out`),null]],
+    EDJA_TWR:[[L(`Memmingen Turm, D-ETAK, Endanflug Piste ${r}`,`Memmingen Tower, D-ETAK, final runway ${r}`),L(`D-AK, Piste ${r}, Landung frei, Wind ${ctx.wind.dir} Grad ${ctx.wind.spd} Knoten`,`D-AK, runway ${r}, cleared to land, wind ${ctx.wind.dir} degrees ${ctx.wind.spd} knots`)]],
+    EDJA_GND:[[L(`Memmingen Rollkontrolle, D-EHUB, Vorfeld, erbitte Rollen zur Tankstelle`,`Memmingen Ground, D-EHUB, apron, request taxi to the fuel station`),L(`D-UB, rollen Sie zur Tankstelle`,`D-UB, taxi to the fuel station`)]],
+  };
+  const list=T[key];if(!list)return null;return list[rnd(0,list.length-1)];
+}
+
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+// Adresse der eigenständigen Version (GitHub Pages) – für den Hinweis in der Claude-App auf dem iPhone
+const PAGES_URL='https://swoobii.github.io/funk-trainer/';
+
+// ---------- Speicher ----------
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const old=LS.get('funktrainer.v1',null);
+const P=Object.assign({name:'',cs:old?old.cs:'D-EABC',type:old?old.type:'C152',home:'EDMJ',lic:'PPL(A)',radio:'BZF I'},LS.get('ft.profile',{}));
+const S=Object.assign({lang:old?old.lang:'de',mode:old?old.mode:'learn',input:'auto',rate:old?old.rate:1,voice:true,txt:old?old.txt:true,fx:old?old.fx:true,amb:old?old.amb:true,stn:true},LS.get('ft.settings',{}));
+const PL=Object.assign({kind:old?old.kind:'circuit',dep:old?old.dep:P.home,arr:old?old.arr:'EDJA',fis:old?old.fis:true},LS.get('ft.plan',{}));
+let HIST=LS.get('ft.history',[]);
+const saveP=()=>LS.set('ft.profile',P),saveS=()=>LS.set('ft.settings',S),savePL=()=>LS.set('ft.plan',PL);
+
+// ---------- Umgebung ----------
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const UA=navigator.userAgent;
+const PLAT=/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1)?'ios':/Android/.test(UA)?'android':/Mac/.test(UA)?'mac':/Win/.test(UA)?'win':'other';
+const IN_ART=!!(window.claude&&window.claude.use);
+const touchDev=matchMedia('(pointer:coarse)').matches;
+const PWA=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+
+let ctx=null,steps=[],idx=0,recs=[],active='122.000',standby='118.000',xpdr='7000',fstate='plan',view='flight';
+let rx=false,busy=false,txOn=false,lastAtc=null,pendingFirst=false,atisTok=0,runTok=0,lastRole='';
+let dict=null,tts=null,rec=null,srBroken=false,srOk=false,srAudio=false,srRes=[],finals=[],partialTxt='',held=false,ptrType='',lastFail=0;
+const diag={dict:IN_ART?'wird geladen':'–',err:'',state:''};
+
+// ---------- Navigation ----------
+function show(v){if(v==='settings'){openSheet();return}view=v;
+  document.querySelectorAll('.tabs button,.navb button').forEach(b=>{if(b.dataset.v===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  $('vPlan').classList.toggle('hidden',!(v==='flight'&&fstate==='plan'));$('vFly').classList.toggle('hidden',!(v==='flight'&&fstate==='fly'));
+  $('vDeb').classList.toggle('hidden',!(v==='flight'&&fstate==='deb'));$('vProf').classList.toggle('hidden',v!=='profile');
+  if(v==='profile')renderProfile();if(v==='flight'&&fstate==='plan')renderPlan();scrollTo(0,0)}
+document.querySelectorAll('.tabs button,.navb button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+
+// ---------- Einstellungen ----------
+function segInit(id,key){const el=$(id);const upd=()=>[...el.children].forEach(x=>x.setAttribute('aria-pressed',String(S[key])===x.dataset.v));
+  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;S[key]=b.dataset.v;saveS();upd();applySettings()};upd()}
+segInit('sLang','lang');segInit('sMode','mode');segInit('sInput','input');
+[['sVoice','voice'],['sTxt','txt'],['sFx','fx'],['sAmb','amb'],['sStn','stn']].forEach(([id,k])=>{$(id).checked=!!S[k];$(id).onchange=()=>{S[k]=$(id).checked;saveS();applySettings()}});
+$('sRate').value=S.rate;$('rateV').textContent=(+S.rate).toFixed(1)+'×';$('sRate').oninput=()=>{S.rate=+$('sRate').value;$('rateV').textContent=S.rate.toFixed(1)+'×';saveS()};
+function applySettings(){$('langTip').classList.toggle('hidden',!ctx);if(!S.voice)stopSpeech();if(ctx&&fstate==='fly'){$('micHelp').classList.add('hidden');lastFail=0;if(S.mode!=='learn')$('fb').classList.add('hidden');uiRadio();uiPtt();renderStep(true)}renderPlan()}
+function openSheet(){$('scrim').classList.remove('hidden');$('sheet').classList.remove('hidden');$('langTip').classList.toggle('hidden',!ctx)}
+function closeSheet(){$('scrim').classList.add('hidden');$('sheet').classList.add('hidden')}
+$('bGear').onclick=openSheet;$('bClose').onclick=closeSheet;$('scrim').onclick=closeSheet;
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+
+// ---------- Profil ----------
+const prMap=[['prName','name'],['prCs','cs'],['prType','type'],['prHome','home'],['prLic','lic'],['prRadio','radio']];
+prMap.forEach(([id,k])=>{$(id).value=P[k];const h=()=>{let v=$(id).value;if(k==='cs')v=v.toUpperCase();P[k]=v;saveP();renderLicence();renderPlan()};$(id).addEventListener('input',h);$(id).addEventListener('change',h)});
+$('prCs').addEventListener('blur',()=>{if(!$('prCs').value.trim()){P.cs='D-EABC';$('prCs').value=P.cs;saveP();renderLicence()}});
+function renderLicence(){$('pfAv').textContent=(P.name||P.cs||'P').trim().slice(0,1).toUpperCase();$('pfName').textContent=P.name||'Pilot';
+  $('pfLine').textContent=`${P.cs||'—'} · ${P.type||'—'} · ${P.lic} · ${P.radio} · Heimat ${P.home}`}
+function renderProfile(){renderLicence();
+  const n=HIST.length;$('stN').textContent=n;$('stAvg').textContent=n?Math.round(HIST.reduce((a,h)=>a+h.score,0)/n)+'%':'–';$('stBest').textContent=n?Math.max(...HIST.map(h=>h.score))+'%':'–';
+  const last=HIST.slice(-12);$('stBars').innerHTML=last.length?last.map(h=>`<div><span>${h.score}</span><i style="height:${Math.max(2,h.score)}%"></i></div>`).join(''):'<p class="empty" style="margin:auto">Noch keine Flüge – starte dein erstes Szenario.</p>';
+  const cnt={};HIST.forEach(h=>(h.misses||[]).forEach(m=>cnt[m]=(cnt[m]||0)+1));const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,6);const mx=top.length?top[0][1]:1;
+  $('stErr').innerHTML=top.length?top.map(([l,c])=>`<li><span>${esc(l)}</span><span class="mono">${c}×</span><i style="width:${c/mx*100}%"></i></li>`).join(''):'<li class="empty">Noch keine Fehler erfasst.</li>';
+  $('stHist').innerHTML=HIST.slice(-15).reverse().map(h=>{const d=new Date(h.ts);return`<tr><td>${d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})} ${d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}</td><td>${esc(h.kind==='circuit'?'Platzrunde '+h.dep:h.dep+' → '+h.arr)}</td><td>${h.lang==='de'?'DE':'EN'} · ${h.mode==='exam'?'Prüfung':'Lernen'}</td><td>${h.score}%</td></tr>`}).join('')||'<tr><td class="empty">Leer</td></tr>'}
+$('bReset').onclick=()=>$('resetBox').classList.remove('hidden');$('bResetN').onclick=()=>$('resetBox').classList.add('hidden');
+$('bResetY').onclick=()=>{HIST=[];LS.set('ft.history',HIST);$('resetBox').classList.add('hidden');renderProfile()};
+$('bEditProf').onclick=()=>show('profile');$('bToProf').onclick=()=>show('profile');
+
+// ---------- Flugplanung ----------
+const N={EDMJ:'Jesenwang',EDJA:'Memmingen'};
+$('kinds').onclick=e=>{const b=e.target.closest('button');if(!b)return;PL.kind=b.dataset.v;savePL();renderPlan()};
+$('sDep').onchange=()=>{PL.dep=$('sDep').value;if(PL.arr===PL.dep)PL.arr=PL.dep==='EDMJ'?'EDJA':'EDMJ';savePL();renderPlan()};
+$('sArr').onchange=()=>{PL.arr=$('sArr').value;if(PL.arr===PL.dep)PL.dep=PL.arr==='EDMJ'?'EDJA':'EDMJ';savePL();renderPlan()};
+$('sFis').onchange=()=>{PL.fis=$('sFis').checked;savePL();renderPlan()};
+function relevant(){const ks=new Set();const add=ap=>ap==='EDMJ'?ks.add('EDMJ_INFO'):['EDJA_ATIS','EDJA_GND','EDJA_TWR'].forEach(k=>ks.add(k));add(PL.dep);if(PL.kind==='flight'){add(PL.arr);if(PL.fis)ks.add('FIS')}return[...ks]}
+function renderPlan(){
+  $('pCs').textContent=P.cs||'D-EABC';$('pInfo').textContent=`${P.type||'C152'}${P.name?' · '+P.name:''} · ${S.lang==='de'?'Deutsch':'English'} · ${S.mode==='learn'?'Lernmodus':'Prüfung'}`;
+  $('planMode').textContent=S.mode==='learn'?'LERNMODUS':'PRÜFUNG';
+  [...$('kinds').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===PL.kind));
+  $('sDep').value=PL.dep;$('sArr').value=PL.arr;$('sFis').checked=PL.fis;
+  const c=PL.kind==='circuit';$('wArr').classList.toggle('hidden',c);$('wFis').classList.toggle('hidden',c);
+  $('rTitle').textContent=c?`Platzrunden ${N[PL.dep]}`:`${N[PL.dep]} → ${N[PL.arr]}`;$('rDist').textContent=c?'Platzrunde':'≈ 36 NM · 3000 ft';
+  const Pt={EDJA:[80,130],EDMJ:[330,70]},E=[140,118];
+  let g=`<defs><pattern id="gr" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M25 0H0V25" fill="none" stroke="#10181d" stroke-width="1"/></pattern></defs><rect width="400" height="200" fill="url(#gr)"/>`;
+  g+=`<path d="M0 40 Q120 20 200 60 T400 50" fill="none" stroke="#123048" stroke-width="10" opacity=".6"/>`;
+  g+=`<circle cx="${Pt.EDJA[0]}" cy="${Pt.EDJA[1]}" r="50" fill="rgba(79,214,255,.06)" stroke="#4fd6ff" stroke-dasharray="6 4"/><text x="${Pt.EDJA[0]}" y="${Pt.EDJA[1]-56}" fill="#4fd6ff" font-size="11" text-anchor="middle">CTR D · TMZ</text>`;
+  if(!c){const a=Pt[PL.dep],b=Pt[PL.arr];g+=`<polyline points="${[a,E,b].map(p=>p.join(',')).join(' ')}" fill="none" stroke="#ff4fd8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;if(PL.fis)g+=`<text x="245" y="86" fill="#9aa6af" font-size="11" text-anchor="middle">FIS Langen 126.950</text>`}
+  else{const a=Pt[PL.dep];g+=`<rect x="${a[0]-38}" y="${a[1]-22}" width="76" height="44" rx="20" fill="none" stroke="#ff4fd8" stroke-width="3"/>`}
+  g+=`<path d="M${E[0]} ${E[1]-7}L${E[0]+7} ${E[1]+5}H${E[0]-7}Z" fill="none" stroke="#e8ecef" stroke-width="2"/><text x="${E[0]+10}" y="${E[1]+18}" fill="#e8ecef" font-size="11">ECHO (fiktiv)</text>`;
+  for(const k in Pt){const[x,y]=Pt[k];const col=k==='EDJA'?'#4fd6ff':'#ff4fd8';g+=`<circle cx="${x}" cy="${y}" r="9" fill="${k==='EDJA'?'#0b3550':'#3a0d33'}" stroke="${col}" stroke-width="2.5"/><path d="M${x-6} ${y+4}L${x+6} ${y-4}" stroke="${col}" stroke-width="2.5"/><text x="${x}" y="${y+26}" fill="#fff" font-size="13" font-weight="600" text-anchor="middle">${k}</text><text x="${x}" y="${y+40}" fill="#9aa6af" font-size="11" text-anchor="middle">${N[k]}</text>`}
+  $('rMap').innerHTML=g;
+  $('rFreq').innerHTML=relevant().map(k=>`<tr><td>${esc(STATIONS[k].name[S.lang])}</td><td>${STATIONS[k].freq}</td></tr>`).join('')}
+
+// ---------- Audio ----------
+let ac=null,noiseBuf=null,hiss=null;
+function ensureAC(){try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();const n=ac.sampleRate*2;noiseBuf=ac.createBuffer(1,n,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1}if(ac.state==='suspended')ac.resume()}catch(e){ac=null}}
+function noise(dur,gain,f=1800){if(!ac||!S.fx)return null;try{const s=ac.createBufferSource();s.buffer=noiseBuf;s.loop=true;const bp=ac.createBiquadFilter();bp.type='bandpass';bp.frequency.value=f;bp.Q.value=.7;const g=ac.createGain();g.gain.value=gain;s.connect(bp).connect(g).connect(ac.destination);s.start();if(dur)s.stop(ac.currentTime+dur);return{s,g}}catch(e){return null}}
+function hissOn(){hissOff();hiss=noise(0,.025)}
+function hissOff(){if(hiss){try{hiss.s.stop()}catch(e){}hiss=null}}
+const squelch=()=>noise(.12,.18,2200);
+function unlockSpeech(){try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}}
+
+// ---------- Sprachausgabe ----------
+function voices(){try{return speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().startsWith(ctx.lang))}catch(e){return[]}}
+function pickVoice(role){const v=voices();if(!v.length)return null;const pref=ctx.lang==='en'?v.filter(x=>/en-gb/i.test(x.lang)):v;const list=pref.length?pref:v;return role==='oth'&&list.length>1?list[1]:role==='oth'&&v.length>1?v[v.length-1]:list[0]}
+async function speak(text,role,tok){
+  const say=sayable(text,ctx,ctx.lang);const rate=S.rate*(role==='atis'?.95:1.05);
+  if(!S.voice){await sleep(Math.min(2500,say.length*25));return}
+  if('speechSynthesis' in window&&voices().length){
+    for(const ch of say.split(/(?<=[.])\s+/)){if(tok!==runTok||!S.voice||(role==='atis'&&stationAt(active)!=='EDJA_ATIS'))return;
+      await new Promise(res=>{const u=new SpeechSynthesisUtterance(ch);u.lang=ctx.lang==='de'?'de-DE':'en-GB';const v=pickVoice(role);if(v)u.voice=v;u.rate=rate;u.pitch=role==='oth'?1.25:role==='atis'?.85:1;let done=false;const f=()=>{if(!done){done=true;res()}};u.onend=f;u.onerror=f;speechSynthesis.speak(u);setTimeout(f,ch.length*110/rate+3000)})}
+    return}
+  if(tts){try{await tts.speak(say,{language:ctx.lang,rate:Math.min(1.5,Math.max(.7,rate)),voice:role==='oth'?'airy':role==='atis'?'rounded':'glassy'})}catch(e){}return}
+  await sleep(Math.min(7000,say.length*45/rate));
+}
+function stopSpeech(){try{speechSynthesis.cancel()}catch(e){}try{tts&&tts.stop()}catch(e){}hissOff()}
+async function rxLine(who,text,role,tok=runTok,noLog=false){
+  if(tok!==runTok)return;rx=true;uiPtt();if(!noLog)addMsg(role==='oth'?'oth':'atc',who,text,true);
+  squelch();await sleep(120);hissOn();await speak(text,role,tok);hissOff();squelch();rx=false;uiPtt()}
+async function atc(rep,tok){const st=STATIONS[steps[idx].st];const text=rep[ctx.lang];lastAtc={who:st.name[ctx.lang],text};await rxLine(st.name[ctx.lang],text,'atc',tok)}
+
+// ---------- Log & Feedback ----------
+function addMsg(cls,who,text,hideable){const d=document.createElement('div');d.className='msg '+cls;
+  if(who){const b=document.createElement('b');b.textContent=who;d.appendChild(b)}const t=document.createElement('span');t.textContent=text;d.appendChild(t);
+  if(hideable&&!S.txt){t.classList.add('hidden');const r=document.createElement('button');r.className='rev';r.textContent='Text anzeigen';r.onclick=()=>{t.classList.remove('hidden');r.remove()};d.appendChild(r)}
+  $('log').appendChild(d);$('log').scrollTop=$('log').scrollHeight}
+const sys=t=>addMsg('sys','',t);
+function understood(p){if(!p)return'';const seg=p.seq.split('|').filter(s=>s.length>=2).map(s=>s.toUpperCase());const cs=hasCs(p,ctx);
+  return `<div class="mod"><b>Verstanden als:</b> Rufzeichen ${cs==='full'?esc(ctx.cs):cs==='abbr'?esc(ctx.ab):'<span style="color:var(--bad)">nicht erkannt</span>'}${seg.length?' · Buchstaben '+esc(seg.join(', ')):''}${p.nums.length?' · Zahlen '+esc(p.nums.join(', ')):''}</div>`}
+function showFb(title,items,model,p){if(S.mode!=='learn'){$('fb').classList.add('hidden');return}
+  const f=$('fb');f.classList.remove('hidden');
+  f.innerHTML=`<h3>${esc(title)}</h3>`+(items.length?`<ul>${items.map(r=>`<li class="${r.ok?'':'no'} ${r.lv==='q'?'q':''}">${esc(r.lab)}${r.lv==='rb'?' (Readback)':r.lv==='q'?' (Empfehlung)':''}</li>`).join('')}</ul>`:'')+understood(p)+(model?`<div class="mod"><b>Musterlösung:</b> ${esc(model)}</div>`:'')}
+
+// ---------- Funkgerät ----------
+function stationAt(f){for(const k in STATIONS)if(Math.abs(+STATIONS[k].freq-+f)<=.0051)return k;return null}
+function uiRadio(){$('fAct').textContent=active;$('fSby').textContent=standby;const k=stationAt(active);
+  $('fStn').textContent=ctx&&S.mode==='learn'&&S.stn?(k?STATIONS[k].name[ctx.lang]:'– keine Station auf dieser Frequenz –'):'';
+  $('aXp').className=xpdr.length===4?'on-a':''}
+function onActive(){uiRadio();const k=stationAt(active);
+  atisTok++;if(k==='EDJA_ATIS')atisLoop(atisTok);else if(rx&&lastRole==='atis'){stopSpeech();rx=false;uiPtt()}
+  if(pendingFirst&&k===steps[idx].st)playFirst()}
+async function atisLoop(t){const tok=runTok;let n=0;while(t===atisTok&&tok===runTok){lastRole='atis';await rxLine('Memmingen ATIS',atisText(ctx)[ctx.lang],'atis',tok,n++>0);lastRole='';if(t!==atisTok)break;ctx.atisHeard=true;await sleep(2500)}}
+$('bSwap').onclick=()=>{ensureAC();[active,standby]=[standby,active];onActive()};
+function freqFmt(raw){const s=String(raw).replace(/,/g,'.');let int,dec;
+  if(s.includes('.')){[int,dec]=s.split('.');int=int.replace(/\D/g,'');dec=(dec||'').replace(/\D/g,'')}
+  else{const d=s.replace(/\D/g,'');int=d.slice(0,3);dec=d.slice(3)}
+  int=int.slice(0,3);dec=dec.slice(0,3);return dec.length||s.includes('.')&&int.length===3||int.length===3&&s.replace(/\D/g,'').length>3?int+'.'+dec:int}
+$('iSby').addEventListener('input',()=>{const el=$('iSby');el.value=freqFmt(el.value)});
+function setSby(){const el=$('iSby');let v=freqFmt(el.value);if(/^\d{3}$/.test(v))v+='.';const [i,d='']=v.split('.');v=i+'.'+(d+'000').slice(0,3);
+  if(!/^1(1[89]|2\d|3[0-6])\.\d{3}$/.test(v)){sys('Ungültige Frequenz – erlaubt sind 118.000 bis 136.990.');return}
+  standby=v;el.value='';el.blur();uiRadio()}
+$('bSet').onclick=setSby;$('iSby').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();setSby()}});
+$('iXp').addEventListener('input',()=>{const v=$('iXp').value.replace(/[^0-7]/g,'').slice(0,4);$('iXp').value=v;xpdr=v;uiRadio()});
+
+// ---------- Spracheingabe ----------
+// Reihenfolge: Claude-Diktat (Claude am Computer) → Spracherkennung des Browsers (Chrome, Edge, Safari) → Tastatur-Diktat
+function engine(){if(S.input==='keyboard')return'keyboard';if(dict)return'claude';if(SR&&!srBroken&&!(IN_ART&&PLAT==='ios'))return'browser';return'keyboard'}
+function helpText(kind){
+  const kb={ios:'Tippe auf das Mikrofon der iPhone-Tastatur (unten rechts), sprich, tippe es nochmal an und dann auf „Senden“. Kein Mikrofon zu sehen? Einstellungen › Allgemein › Tastatur › Diktierfunktion.',
+    android:'Tippe auf das Mikrofon deiner Tastatur, sprich und tippe auf „Senden“.',mac:'Drück zweimal die Fn-/Globus-Taste (macOS-Diktat), sprich und drück Enter.',win:'Drück Windows-Taste + H, sprich und drück Enter.',other:'Nutze die Diktierfunktion deines Systems und sende mit Enter.'}[PLAT];
+  if(kind==='denied')return PLAT==='ios'?'Safari darf Mikrofon oder Spracherkennung nicht nutzen. Erlauben unter Einstellungen › Apps › Safari › Mikrofon, und Siri & Diktat einschalten (Einstellungen › Allgemein › Tastatur › Diktierfunktion). Danach Seite neu laden. Bis dahin: '+kb:'Der Browser hat das Mikrofon blockiert. Erlaube es in den Website-Einstellungen (Schloss-Symbol in der Adresszeile) und lade neu. Bis dahin: '+kb;
+  if(kind==='nostart')return PLAT==='ios'?'Die Spracherkennung von Safari startet nicht. Prüfe: Einstellungen › Allgemein › Tastatur › Diktierfunktion ist an, und Safari darf das Mikrofon nutzen. Danach Seite neu laden. Bis dahin: '+kb:'Die Spracherkennung des Browsers startet nicht. Lade die Seite neu. Bis dahin: '+kb;
+  if(kind==='pwa')return'Die Spracherkennung startet in der Home-Bildschirm-App nicht. Öffne den Trainer direkt in Safari – dort klappt die Sprechtaste. Bis dahin: '+kb;
+  if(IN_ART&&PLAT==='ios'&&S.input!=='keyboard')return'In der Claude-App kann das iPhone kein Mikrofon für Webseiten freigeben. Für die echte Sprechtaste den Trainer in Safari öffnen'+(PAGES_URL?': ':'.')+'§LINK§ Hier geht es über die Tastatur: '+kb;
+  if(S.input==='keyboard')return kb;
+  return'Die direkte Sprechtaste geht in diesem Browser nicht – sie braucht Chrome, Edge, Safari oder die Claude-Desktop-App. So geht es trotzdem: '+kb}
+let helpKind='';
+function showHelp(flash,kind){if(kind)helpKind=kind;else kind=helpKind;if(flash)lastFail=Date.now();$('partial').textContent='';const h=$('micHelp');const t=helpText(kind);
+  h.textContent='';const parts=t.split('§LINK§');h.append(parts[0]);if(parts.length>1){if(PAGES_URL){const a=document.createElement('a');a.href=PAGES_URL;a.target='_blank';a.rel='noopener';a.textContent=PAGES_URL.replace(/^https:\/\//,'');h.append(a,' ')}h.append(parts[1])}
+  h.classList.remove('hidden');if(flash){h.classList.remove('flash');void h.offsetWidth;h.classList.add('flash')}engineLine()}
+function engineLine(){const e=engine();$('engine').textContent='Spracheingabe: '+({claude:'Claude-Diktat',browser:'Spracherkennung des Browsers',keyboard:'Tastatur-Diktat'})[e]+` · Diagnose: ${IN_ART?'claude':'eigenständig'}${PWA?'/homescreen':''}, diktat=${diag.dict}, SR=${SR?(srBroken?'blockiert':srOk?'ok':'vorhanden'):'fehlt'}, gerät=${PLAT}${diag.state?', status='+diag.state:''}${diag.err?', fehler='+diag.err:''}`}
+function uiPtt(){const p=$('bPtt');const e=engine();
+  p.disabled=rx||busy;p.classList.toggle('on',txOn);
+  $('pttL').textContent=txOn?'SENDE …':rx?'EMPFANG …':busy?'BITTE WARTEN':e==='keyboard'?'DIKTIEREN':touchDev?'PTT · ANTIPPEN':'PTT · HALTEN';
+  $('pttS').textContent=txOn?(held?'loslassen zum Senden':'nochmal tippen zum Senden'):e==='keyboard'?(PLAT==='ios'||PLAT==='android'?'öffnet die Tastatur – dort aufs Mikrofon tippen':'über die Diktierfunktion deines Geräts'):touchDev?'antippen, sprechen, nochmal antippen':'Taste oder Leertaste halten, sprechen, loslassen';
+  $('aRx').className=rx?'on-g':'';$('aTx').className=txOn?'on-r':'';engineLine();
+  if(e==='keyboard'&&ctx&&$('micHelp').classList.contains('hidden'))showHelp(false)}
+function keyboardDictation(){showHelp(true);const t=$('iTxt');t.focus();t.scrollIntoView({block:'center',behavior:'smooth'})}
+
+function pttDown(){if(txOn||rx||busy||!ctx)return;ensureAC();const e=engine();if(e==='keyboard'){keyboardDictation();return}
+  txOn=true;finals=[];partialTxt='';srRes=[];srAudio=false;$('partial').textContent='…';uiPtt();noise(.06,.12,3000);
+  if(e==='claude'){dict.start().catch(err=>{txOn=false;held=false;const c=err&&(err.code||err.message||err);diag.err=String(c).slice(0,60);uiPtt();
+      if(String(c).includes('not_granted')){dict=null;uiPtt();showHelp(true,'denied')}else sys('Spracheingabe konnte nicht starten – bitte nochmal.')});return}
+  // Spracherkennung des Browsers
+  try{const r=new SR();rec=r;r.lang=ctx.lang==='de'?'de-DE':'en-GB';r.interimResults=true;r.continuous=true;r.maxAlternatives=1;
+    r.onaudiostart=()=>{srAudio=true;srOk=true;engineLine()};
+    r.onresult=ev=>{srOk=true;srRes=[];for(let k=0;k<ev.results.length;k++)srRes.push(ev.results[k][0].transcript);$('partial').textContent=srText()};
+    r.onerror=ev=>{diag.err='SR:'+ev.error;engineLine();
+      if(/not-allowed|service-not-allowed/.test(ev.error)){srBroken=true;txOn=false;held=false;rec=null;uiPtt();showHelp(true,'denied')}
+      else if(/audio-capture|network|language-not-supported/.test(ev.error)){srBroken=true;txOn=false;held=false;rec=null;uiPtt();showHelp(true,PWA&&PLAT==='ios'?'pwa':'nostart')}};
+    r.onend=()=>{if(r._end)r._end();if(txOn&&rec===r&&!r._stopping)finishTx()};
+    r.start();
+    setTimeout(()=>{if(txOn&&rec===r&&!srAudio&&!srOk){diag.err='SR: startet nicht';try{r.abort()}catch(x){}rec=null;txOn=false;held=false;srBroken=true;uiPtt();showHelp(true,PWA&&PLAT==='ios'?'pwa':'nostart')}},9000)
+  }catch(err){diag.err='SR: '+String(err&&err.message||err).slice(0,40);rec=null;srBroken=true;txOn=false;held=false;uiPtt();showHelp(true,'nostart')}}
+// iOS liefert während der Erkennung oft den bisherigen Gesamttext in jedem Ergebnis – dann den längsten nehmen statt alles zu verketten
+function srText(){if(!srRes.length)return'';const s=srRes.map(x=>x.trim()).filter(Boolean);if(!s.length)return'';
+  if(s.length>1){const longest=s.reduce((a,b)=>b.length>a.length?b:a,'').toLowerCase();if(s.every(x=>longest.startsWith(x.toLowerCase())))return s.find(x=>x.toLowerCase()===longest)}
+  return s.join(' ').replace(/\s+/g,' ').trim()}
+async function finishTx(){if(!txOn)return;txOn=false;const wasHeld=held;held=false;uiPtt();let text='';
+  if(rec){const r=rec;r._stopping=true;await new Promise(res=>{r._end=res;try{r.stop()}catch(x){res()}setTimeout(res,2000)});text=srText();rec=null;
+    if(!text&&!srOk){srBroken=true;diag.err=diag.err||'SR: kein Audio';uiPtt();showHelp(true,PWA&&PLAT==='ios'?'pwa':'nostart');return}}
+  else if(dict){try{await dict.stop()}catch(x){}text=(finals.join(' ')||partialTxt).trim()}
+  $('partial').textContent='';
+  if(text)transmit(text);else sys(wasHeld?'Nichts verstanden – sprich, solange du die Taste hältst.':'Nichts verstanden – antippen, sprechen, nochmal antippen.')}
+const B=$('bPtt');
+B.addEventListener('pointerdown',e=>{ptrType=e.pointerType||'';if(e.pointerType!=='mouse'||touchDev||engine()==='keyboard')return;e.preventDefault();held=true;try{B.setPointerCapture(e.pointerId)}catch(x){}pttDown()});
+['pointerup','pointercancel'].forEach(ev=>B.addEventListener(ev,()=>{if(held&&txOn)finishTx();else held=false}));
+B.addEventListener('click',e=>{if(Date.now()-lastFail<800)return;if(engine()==='keyboard'){keyboardDictation();return}
+  if(ptrType==='mouse'&&!touchDev&&e.detail>0){ptrType='';return}ptrType='';if(txOn)finishTx();else pttDown()});
+B.addEventListener('contextmenu',e=>e.preventDefault());
+const typing=t=>t&&/INPUT|TEXTAREA|SELECT/.test(t.tagName);
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&!typing(e.target)&&fstate==='fly'&&view==='flight'&&engine()!=='keyboard'&&!txOn){e.preventDefault();held=true;pttDown()}});
+document.addEventListener('keyup',e=>{if(e.code==='Space'&&txOn){e.preventDefault();finishTx()}});
+$('fTyped').addEventListener('submit',e=>{e.preventDefault();const v=$('iTxt').value;if(!v.trim()||rx||busy)return;ensureAC();$('iTxt').value='';transmit(v)});
+
+// ---------- Ablauf ----------
+function renderStep(keep){const s=steps[idx];
+  $('sitStep').textContent=`SCHRITT ${idx+1} / ${steps.length}`;
+  $('sitInfo').textContent=S.mode==='learn'?STATIONS[s.st].name[ctx.lang].toUpperCase():'PRÜFUNG';
+  $('sitTitle').textContent=s.title;$('sitText').textContent=s.sit.de;if(!keep)$('sitBox').classList.add('hidden');
+  $('prog').style.width=(idx/steps.length*100)+'%';$('sitActs').classList.toggle('hidden',S.mode!=='learn');
+  $('hsub').textContent=`${ctx.cs} · ${ctx.kind==='circuit'?'Platzrunden '+ctx.dep:ctx.dep+' → '+ctx.arr} · ${idx+1}/${steps.length}`;
+  if(!keep)pendingFirst=!!s.atcFirst}
+async function playFirst(){if(!pendingFirst)return;pendingFirst=false;busy=true;uiPtt();const tok=runTok;await sleep(1300);await atc(steps[idx].atcFirst,tok);busy=false;uiPtt()}
+function maybeFirst(){if(pendingFirst&&stationAt(active)===steps[idx].st)playFirst()}
+$('bHint').onclick=()=>{const b=$('sitBox');b.textContent=steps[idx].hint;b.classList.remove('hidden')};
+$('bModel').onclick=()=>{const b=$('sitBox');b.textContent='Musterlösung: '+steps[idx].model[ctx.lang];b.classList.remove('hidden');recs[idx].peek=true};
+$('bRepeat').onclick=()=>{if(!lastAtc||rx||busy)return;ensureAC();rxLine(lastAtc.who,lastAtc.text,'atc')};
+
+async function transmit(text){
+  if(!ctx||rx||busy)return;const tok=runTok;const s=steps[idx];const r=recs[idx];
+  addMsg('me','Du · '+ctx.cs,text,false);const p=parse(text);const k=stationAt(active);
+  if(!k||STATIONS[k].atis||k!==s.st){r.freq++;await sleep(1500);if(tok!==runTok)return;sys('Keine Antwort.');
+    showFb('Keine Antwort – falsche Frequenz?',[],`Erwartet: ${STATIONS[s.st].name[ctx.lang]} auf ${STATIONS[s.st].freq}. Du sendest auf ${active}.`);return}
+  busy=true;uiPtt();
+  if(isSayAgain(p)&&lastAtc){await sleep(800);await rxLine(lastAtc.who,lastAtc.text,'atc',tok);busy=false;uiPtt();return}
+  const ev=evaluate(s,p,ctx,{xpdr});r.att.push({text,res:ev.res});
+  const st=STATIONS[s.st];await sleep(700+Math.random()*700);if(tok!==runTok)return;
+  if(ev.coreFail){showFb('Nicht verstanden – bitte wiederholen',ev.res,s.model[ctx.lang],p);
+    await atc(ev.csMissing?L(`Station, die ${st.name.de} ruft, wiederholen Sie Ihr Rufzeichen`,`Station calling ${st.name.en}, say again your callsign`):L(`${ctx.ab}, wiederholen Sie`,`${ctx.ab}, say again`),tok);busy=false;uiPtt();return}
+  if(ev.rbMissing.length){showFb('Readback unvollständig',ev.res,s.model[ctx.lang],p);
+    const it=ev.rbMissing.map(x=>x.say).filter(Boolean);
+    await atc(it.length?L(`${ctx.ab}, ich wiederhole: ${it.map(x=>x.de).join(', ')}`,`${ctx.ab}, I say again, ${it.map(x=>x.en).join(', ')}`):L(`${ctx.ab}, lesen Sie die Freigabe vollständig zurück`,`${ctx.ab}, read back the clearance`),tok);busy=false;uiPtt();return}
+  const qMiss=ev.res.filter(x=>!x.ok).length;
+  showFb(qMiss?'Verstanden – mit Verbesserungspunkten':'Sauber!',ev.res,qMiss?s.model[ctx.lang]:'',p);
+  let rep=typeof s.reply==='function'?s.reply(p):s.reply;const skip=s.skip?s.skip(p):0;
+  if(rep&&s.atisCheck){const a=ev.res.find(x=>x.lab.startsWith('ATIS'));if(a&&!a.ok){const A=cap(ctx.atis);rep=L(rep.de.replace(ctx.ab+', ',`${ctx.ab}, Information ${A} ist aktuell, `),rep.en.replace(ctx.ab+', ',`${ctx.ab}, information ${A} is current, `))}}
+  if(rep)await atc(rep,tok);
+  if(tok!==runTok)return;
+  if(s.end){busy=false;await sleep(1500);if(tok===runTok)finish();return}
+  if(S.amb&&Math.random()<.35&&!steps[idx+1+skip].atcFirst){const a=ambient(ctx,s.st);if(a){await sleep(1200);await rxLine('Anderes Luftfahrzeug',a[0][ctx.lang],'oth',tok);if(a[1]){await sleep(600);await rxLine(st.name[ctx.lang],a[1][ctx.lang],'atc',tok)}}}
+  if(tok!==runTok)return;
+  idx+=1+skip;renderStep();busy=false;uiPtt();maybeFirst()}
+
+function start(){
+  ensureAC();runTok++;atisTok++;stopSpeech();unlockSpeech();
+  ctx=makeCtx({lang:S.lang,cs:P.cs||'D-EABC',type:P.type||'C152',kind:PL.kind,dep:PL.dep,arr:PL.arr,fis:PL.fis});
+  steps=buildSteps(ctx);recs=steps.map(s=>({s,att:[],freq:0,peek:false}));idx=0;lastAtc=null;rx=false;busy=false;txOn=false;
+  active='122.000';standby='118.000';xpdr='7000';$('iXp').value='7000';$('kNote').value='';$('log').innerHTML='';$('fb').classList.add('hidden');$('micHelp').classList.add('hidden');lastFail=0;
+  $('kFreq').innerHTML=relevant().map(k=>`<tr><td>${esc(STATIONS[k].name[ctx.lang])}</td><td>${STATIONS[k].freq}</td></tr>`).join('');
+  fstate='fly';show('flight');
+  sys('Funkgerät an. Raste die Frequenz der ersten Station im Standby (STBY) und tausche sie mit ⇄ auf aktiv.');
+  uiRadio();uiPtt();renderStep()}
+$('bStart').onclick=start;$('bAgain').onclick=start;
+function toPlan(){runTok++;atisTok++;stopSpeech();rx=false;busy=false;txOn=false;ctx=null;fstate='plan';$('hsub').textContent='VFR · EASA/SERA-Phraseologie';show('flight')}
+$('bAbort').onclick=()=>{if(ctx&&recs.some(r=>r.att.length))finish(true);else toPlan()};
+$('bNew').onclick=toPlan;
+
+function finish(aborted){
+  runTok++;atisTok++;stopSpeech();rx=false;busy=false;txOn=false;
+  let ok=0,tot=0,rep=0,fq=0,peek=0;const rows=[],misses=[];
+  recs.forEach((r,i)=>{if(i>idx)return;const a=r.att[0];fq+=r.freq;rep+=Math.max(0,r.att.length-1);if(r.peek)peek++;
+    if(a){a.res.forEach(x=>{tot++;if(x.ok)ok++;else misses.push(x.lab.replace(/ \d[\d.]*$/,'').replace(/ \(.*\)$/,'').replace(/\d{4}/,'Code'))})}else tot+=r.s.checks.length;
+    const miss=a?a.res.filter(x=>!x.ok):[];
+    rows.push(`<div class="drow"><h3>${esc(r.s.title)}<span>${r.att.length} Versuch${r.att.length===1?'':'e'}${r.freq?` · ${r.freq}× falsche Frequenz`:''}${r.peek?' · Musterlösung angesehen':''}</span></h3>
+      <p><b>Du:</b> ${a?esc(a.text):'<i>nicht gesendet</i>'}</p><p><b>Muster:</b> ${esc(r.s.model[ctx.lang])}</p>
+      ${miss.length?`<p>${miss.map(x=>`<span class="${x.lv==='q'?'qm':'miss'}">✕ ${esc(x.lab)}</span>`).join('<br>')}</p>`:a?'<p style="color:var(--ok)">✓ alles erfüllt</p>':''}</div>`)});
+  if(fq)misses.push('Falsche Frequenz');
+  const sc=tot?Math.max(0,Math.round(ok/tot*100)-3*fq-2*rep-2*peek):0;
+  HIST.push({ts:Date.now(),kind:ctx.kind,dep:ctx.dep,arr:ctx.arr,lang:ctx.lang,mode:S.mode,score:sc,ok,tot,aborted:!!aborted,misses});if(HIST.length>200)HIST=HIST.slice(-200);LS.set('ft.history',HIST);
+  const col=sc>=85?'#3ee07a':sc>=60?'#ffb21e':'#ff5a47',R=48,a0=Math.PI*.75,a=Math.PI*1.5*sc/100,pt=t=>`${(60+R*Math.cos(t)).toFixed(2)} ${(60+R*Math.sin(t)).toFixed(2)}`;
+  $('dGauge').innerHTML=`<circle cx="60" cy="60" r="56" fill="#03060a" stroke="#000" stroke-width="2"/><path d="M${pt(a0)} A${R} ${R} 0 1 1 ${pt(a0+Math.PI*1.5)}" fill="none" stroke="#1d242a" stroke-width="10" stroke-linecap="round"/>`+(sc>0?`<path d="M${pt(a0)} A${R} ${R} 0 ${a>Math.PI?1:0} 1 ${pt(a0+a)}" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round"/>`:'')+`<text x="60" y="68" text-anchor="middle" fill="${col}" font-family="Share Tech Mono" font-size="28">${sc}%</text><text x="60" y="92" text-anchor="middle" fill="#8d98a2" font-size="10" font-family="Barlow Condensed">SCORE</text>`;
+  $('dSum').textContent=`${aborted?'Abgebrochen nach Schritt '+(idx+1)+'. ':''}${ok} von ${tot} Prüfpunkten beim ersten Versuch erfüllt · ${rep} Wiederholung${rep===1?'':'en'} · ${fq}× falsche Frequenz${peek?` · ${peek}× Musterlösung`:''}. Abzüge: 3 Punkte je falscher Frequenz, 2 je Wiederholung oder Musterlösung.`;
+  $('dList').innerHTML=rows.join('');
+  fstate='deb';$('hsub').textContent=`${ctx.cs} · Debriefing`;show('flight')}
+
+// ---------- Start ----------
+renderLicence();renderPlan();show('flight');
+try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{}}catch(e){}
+if(IN_ART){
+  claude.use('dictation').then(d=>{dict=d;diag.dict=d?'ok':'nicht angeboten';if(d){d.onFinal(({text})=>{finals.push(text);$('partial').textContent=finals.join(' ')});d.onPartial(({text})=>{partialTxt=text;$('partial').textContent=(finals.join(' ')+' '+text).trim()});d.onState(({state,reason})=>{diag.state=state+(reason?'/'+reason:'');engineLine();if(state==='idle'&&txOn&&engine()==='claude')finishTx()})}if(ctx)uiPtt();else engineLine()}).catch(e=>{diag.dict='fehler';engineLine()});
+  claude.use('tts').then(t=>{tts=t}).catch(()=>{});
+}
+}
+
+</script>
+</body>
+</html>
