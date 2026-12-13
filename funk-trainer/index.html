@@ -314,9 +314,11 @@ input[type=range]{width:100%;accent-color:var(--grn);min-height:40px}
  <div class="grp"><span class="lab">LOTSENSTIMME</span>
   <label class="f" style="margin-bottom:8px"><span>Deutsch</span><select id="sVoiceDe"></select></label>
   <label class="f"><span>English</span><select id="sVoiceEn"></select></label>
-  <div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="bVoiceTest" style="flex:1">Probehören</button><button class="btn" id="bVoiceReset">Zurücksetzen</button></div>
+  <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn go" id="bVoiceFind" style="flex:1 1 100%;font-size:16px">Stimme finden</button><button class="btn" id="bVoiceTest" style="flex:1">Probehören</button><button class="btn" id="bVoiceReset">Zurücksetzen</button></div>
+  <div class="box hidden" id="voiceAsk" style="text-align:center"><span class="lab" id="vaN"></span><div style="font-size:19px;font-weight:700;margin:4px 0 2px" id="vaName"></div><div style="color:var(--mute);font-size:14px;margin-bottom:10px">Hast du diese Stimme gehört?</div>
+   <div style="display:flex;gap:8px"><button class="btn go" id="vaYes" style="flex:1;font-size:16px">Ja, nehmen</button><button class="btn" id="vaNo" style="flex:1">Nein, nächste</button><button class="btn" id="vaAgain" aria-label="Nochmal abspielen">↻</button></div></div>
   <p class="tip" id="voiceStat" style="color:var(--grn)"></p>
-  <p class="tip" id="voiceTip">Premium- und erweiterte Stimmen erscheinen hier, sobald sie auf dem Gerät geladen sind. iPhone: Einstellungen › Bedienungshilfen › Gesprochene Inhalte › Stimmen › Deutsch bzw. Englisch › Stimme wählen und laden, danach die Seite neu laden. Siri-Stimmen gibt Apple für Webseiten nicht frei.</p></div>
+  <p class="tip" id="voiceTip">„Stimme finden“ spielt die Stimmen nacheinander vor – wähle die beste, die du wirklich hörst. Premium- und erweiterte Stimmen erscheinen, sobald sie auf dem Gerät geladen sind. iPhone: Einstellungen › Bedienungshilfen › Gesprochene Inhalte › Stimmen › Deutsch bzw. Englisch › Stimme wählen und laden, danach die Seite neu laden. Siri-Stimmen gibt Apple für Webseiten nicht frei.</p></div>
  <div class="grp"><span class="lab">SPRECHTEMPO LOTSE <span id="rateV"></span></span><input type="range" id="sRate" min="0.8" max="1.4" step="0.1" value="1"></div>
 <div class="grp grpbox">
   <div class="tog"><span>Lotsenstimme abspielen</span><input type="checkbox" class="sw" id="sVoice" checked></div>
@@ -848,28 +850,50 @@ function vScore(v,lang){const n=v.name.toLowerCase();let s=0;
   if(/compact|kompakt|eloquence|novelty|bad news|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|albert|fred|junior|ralph|kathy|bahh|grandma|grandpa|rocko|shelley|flo|eddy|reed|sandy/.test(n))s-=200;
   if(lang==='en'&&/en[-_]gb/i.test(v.lang))s+=15;if(lang==='de'&&/de[-_]de/i.test(v.lang))s+=5;return s}
 function ranked(lang=curLang()){return voices(lang).slice().sort((a,b)=>vScore(b,lang)-vScore(a,lang))}
-function pickVoice(role,lang=curLang()){const r=ranked(lang);if(!r.length)return null;const want=S[lang==='de'?'voiceDe':'voiceEn'];
-  const main=(want&&r.find(v=>v.voiceURI===want||v.name===want))||r[0];
-  if(role==='oth'){const o=r.find(v=>v!==main&&vScore(v,lang)>-100);return o||main}return main}
+// Safari (iPhone/Mac) meldet bei manchen Premium-Stimmen „spricht“, gibt aber keinen Ton aus – das ist von der Seite aus nicht erkennbar.
+// Deshalb nimmt „Automatisch“ in Safari die sichere Standardstimme; bessere Stimmen werden über den Stimmen-Finder bestätigt.
+const WEBKIT=PLAT==='ios'||(/Safari/.test(UA)&&!/Chrome|Chromium|CriOS|Edg|OPR|Firefox|FxiOS/.test(UA));
+let GOOD=new Set(LS.get('ft.goodVoices',[]));
+const isFancy=(v,lang)=>vScore(v,lang)>=70;
+function autoVoice(r,lang){if(!WEBKIT)return r[0]||null;
+  return r.find(v=>GOOD.has(v.voiceURI))||r.find(v=>v.default&&!isFancy(v,lang)&&vScore(v,lang)>-100)||r.find(v=>!isFancy(v,lang)&&vScore(v,lang)>-100)||null}
+function pickVoice(role,lang=curLang()){const r=ranked(lang).filter(v=>!BAD.has(v.voiceURI));const want=S[lang==='de'?'voiceDe':'voiceEn'];
+  const main=(want&&r.find(v=>v.voiceURI===want))||autoVoice(r,lang);
+  if(role==='oth'){const o=r.find(v=>v!==main&&vScore(v,lang)>-100&&(!WEBKIT||GOOD.has(v.voiceURI)||!isFancy(v,lang)));return o||main}return main}
 function fillVoices(){for(const [id,lang,key] of [['sVoiceDe','de','voiceDe'],['sVoiceEn','en','voiceEn']]){const el=$(id);const r=ranked(lang);
-    el.innerHTML='<option value="">Automatisch (beste verfügbare)</option>'+r.map(v=>`<option value="${esc(v.voiceURI)}">${esc(v.name)}${BAD.has(v.voiceURI)?' (kein Ton)':vScore(v,lang)>=70?' ★':''}</option>`).join('');
+    el.innerHTML=`<option value="">Automatisch (${WEBKIT?'sichere Standardstimme':'beste verfügbare'})</option>`+r.map(v=>`<option value="${esc(v.voiceURI)}">${esc(v.name)}${BAD.has(v.voiceURI)?' (kein Ton)':GOOD.has(v.voiceURI)?' ✓':vScore(v,lang)>=70?' ★':''}</option>`).join('');
     el.value=S[key]&&r.some(v=>v.voiceURI===S[key])?S[key]:'';el.disabled=!r.length;if(!r.length)el.innerHTML='<option>Keine Stimme gefunden</option>'}}
 $('sVoiceDe').onchange=()=>{S.voiceDe=$('sVoiceDe').value;saveS()};$('sVoiceEn').onchange=()=>{S.voiceEn=$('sVoiceEn').value;saveS()};
+const SAMPLE=l=>l==='de'?'Delta Bravo Charlie, Piste zwo fünf, Wind zwo vier null Grad acht Knoten, Q N H eins null eins fünf.':'Delta Bravo Charlie, runway two five, wind two four zero degrees eight knots, Q N H one zero one five.';
 $('bVoiceTest').onclick=async()=>{const st=$('voiceStat');try{speechSynthesis.cancel()}catch(x){}if(!('speechSynthesis' in window)){st.textContent='Dieser Browser hat keine Sprachausgabe.';return}
-  const lang=S.lang;st.textContent='Spricht …';const ok=await sayChunk(lang==='de'?'Delta Bravo Charlie, Piste zwo fünf, Wind zwo vier null Grad acht Knoten, Q N H eins null eins fünf.':'Delta Bravo Charlie, runway two five, wind two four zero degrees eight knots, Q N H one zero one five.','atc',lang,S.rate);
-  st.textContent=ok?'Aktive Stimme: '+lastVoice:'Keine Stimme hat Ton ausgegeben. Prüfe Lautstärke und Stummschalter und lade die Seite neu.'};
-$('bVoiceReset').onclick=()=>{BAD=new Set();LS.set('ft.badVoices',[]);fillVoices();$('voiceStat').textContent='Gesperrte Stimmen zurückgesetzt.'};
+  st.textContent='Spricht …';const ok=await sayChunk(SAMPLE(S.lang),'atc',S.lang,S.rate);st.textContent=ok?'Aktive Stimme: '+lastVoice+(WEBKIT?' – nichts gehört? Dann „Stimme finden“.':''):'Keine Stimme hat Ton ausgegeben. Prüfe Lautstärke und Stummschalter.'};
+// Stimmen-Finder: spielt die Stimmen nacheinander vor (beste zuerst) und fragt, ob man etwas hört
+let finder=null;
+$('bVoiceFind').onclick=()=>{try{speechSynthesis.cancel()}catch(x){}const lang=S.lang;const list=ranked(lang).filter(v=>vScore(v,lang)>-100&&!BAD.has(v.voiceURI));
+  finder={lang,list:[...list,null],i:0};playFinder()};
+function playFinder(){const f=finder;if(!f)return;const v=f.list[f.i];const box=$('voiceAsk');box.classList.remove('hidden');
+  $('vaName').textContent=v?v.name:'Systemstimme (Standard)';$('vaN').textContent=`Stimme ${f.i+1} von ${f.list.length}`;
+  try{speechSynthesis.cancel()}catch(x){}const u=new SpeechSynthesisUtterance(SAMPLE(f.lang));u.lang=f.lang==='de'?'de-DE':'en-GB';if(v)u.voice=v;u.rate=S.rate;try{speechSynthesis.speak(u)}catch(x){}}
+$('vaAgain').onclick=playFinder;
+$('vaYes').onclick=()=>{const f=finder;if(!f)return;const v=f.list[f.i];const key=f.lang==='de'?'voiceDe':'voiceEn';
+  if(v){S[key]=v.voiceURI;GOOD.add(v.voiceURI);LS.set('ft.goodVoices',[...GOOD])}else S[key]='';saveS();finder=null;$('voiceAsk').classList.add('hidden');try{speechSynthesis.cancel()}catch(x){}
+  fillVoices();$('voiceStat').textContent='Gespeichert: '+(v?v.name:'Systemstimme')+' für '+(f.lang==='de'?'Deutsch':'Englisch')+'.'};
+$('vaNo').onclick=()=>{const f=finder;if(!f)return;const v=f.list[f.i];if(v){BAD.add(v.voiceURI);LS.set('ft.badVoices',[...BAD])}f.i++;
+  if(f.i>=f.list.length){finder=null;$('voiceAsk').classList.add('hidden');$('voiceStat').textContent='Keine Stimme gehört. Prüfe Lautstärke, Stummschalter und ob unter Einstellungen › Bedienungshilfen › Gesprochene Inhalte eine Stimme geladen ist.';fillVoices();return}
+  fillVoices();playFinder()};
+$('bVoiceReset').onclick=()=>{BAD=new Set();LS.set('ft.badVoices',[]);GOOD=new Set();LS.set('ft.goodVoices',[]);S.voiceDe='';S.voiceEn='';saveS();fillVoices();$('voiceStat').textContent='Gesperrte Stimmen zurückgesetzt.'};
 // Stimmen-Selbsttest: Safari meldet manche Premium-Stimmen, spricht mit ihnen aber nicht. Startet eine Stimme nicht,
 // wird sie gesperrt (dauerhaft gemerkt) und sofort die nächste versucht; zuletzt ohne feste Stimme (Systemstandard).
 let BAD=new Set(LS.get('ft.badVoices',[]));
+if(WEBKIT&&!LS.get('ft.voiceMig1',false)){S.voiceDe='';S.voiceEn='';saveS();BAD=new Set();LS.set('ft.badVoices',[]);LS.set('ft.voiceMig1',true)}
 let lastVoice='';
 function markBad(v){if(!v)return;BAD.add(v.voiceURI);LS.set('ft.badVoices',[...BAD]);const m=`Die Stimme „${v.name}“ gibt in diesem Browser keinen Ton aus – es wird automatisch die nächste genommen.`;if(ctx&&fstate==='fly')sys(m);$('voiceStat').textContent=m;fillVoices()}
-function voiceCands(role,lang){const r=ranked(lang).filter(v=>!BAD.has(v.voiceURI));const main=pickVoice(role,lang);const list=main&&!BAD.has(main.voiceURI)?[main,...r.filter(v=>v!==main)]:r;return[...list.slice(0,3),null]}
+function voiceCands(role,lang){const main=pickVoice(role,lang);const r=ranked(lang).filter(v=>!BAD.has(v.voiceURI)&&v!==main&&(!WEBKIT||!isFancy(v,lang)||GOOD.has(v.voiceURI)));return main?[main,null,...r.slice(0,1)]:[null,...r.slice(0,1)]}
 function utter(text,v,lang,rate,pitch){return new Promise(res=>{let started=false,done=false;const t0=Date.now();let t1,t2;
   const fin=ok=>{if(!done){done=true;clearTimeout(t1);clearTimeout(t2);res(ok)}};
   const u=new SpeechSynthesisUtterance(text);u.lang=lang==='de'?'de-DE':'en-GB';if(v)u.voice=v;u.rate=rate;u.pitch=pitch;
-  u.onstart=()=>{started=true};
-  u.onend=()=>fin(started||Date.now()-t0>350);
+  let ts=0;u.onstart=()=>{started=true;ts=Date.now()};
+  u.onend=()=>{const el=Date.now()-(ts||t0),exp=text.length*45/rate;fin((started||Date.now()-t0>350)&&!(text.length>25&&el<exp*.25))};
   u.onerror=e=>fin(/interrupted|canceled/.test(e&&e.error||'')?true:started);
   t1=setTimeout(()=>{if(!started&&!done){fin(false);try{speechSynthesis.cancel()}catch(x){}}},2500);
   t2=setTimeout(()=>fin(true),text.length*110/rate+5000);
