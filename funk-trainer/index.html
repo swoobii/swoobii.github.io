@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Funk-Trainer VFR</title>
 <meta name="claude:search" content="Ein Flugfunk-Trainer für angehende Piloten im Cockpit-Look: Man ist der Pilot und spricht oder tippt Funksprüche an Radio, Turm, Rollkontrolle und FIS, die nach EASA-Phraseologie antworten. Szenarien zwischen Jesenwang und Memmingen mit Readback-Prüfung, Lern- und Prüfungsmodus, Pilotenprofil mit Statistik und Einstellungen. Dunkles Glass-Cockpit mit Funkgerät, Transponder, Sprechtaste und Moving Map; ähnlich einem ATC-Simulator oder BZF-Trainer.">
-<meta name="theme-color" content="#0b0e10">
+<meta name="theme-color" content="#06080a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -15,61 +15,45 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0b0e10;--glare:#15191c;--panel:#1c2125;--bezel:#2a3137;--edge:#39424a;--ink:#e8ecef;--mute:#8d98a2;--lcd:#03060a;--grn:#3ee07a;--cy:#4fd6ff;--mag:#ff4fd8;--amb:#ffb21e;--red:#ff4433;--ok:#3ee07a;--bad:#ff5a47}
+:root{color-scheme:dark;--bg:#06080a;--card:rgba(255,255,255,.045);--card2:rgba(255,255,255,.07);--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);--ink:#eef1f4;--mute:#8b95a0;--lcd:#020405;--grn:#3ee07a;--grn2:#1fb85c;--cy:#4fd6ff;--mag:#ff4fd8;--amb:#ffb21e;--red:#ff4433;--ok:#3ee07a;--bad:#ff5a47;--r:22px}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg)}
-body{margin:0;background:radial-gradient(1200px 500px at 50% -200px,#1a2026,var(--bg));color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;min-height:100vh;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
-h1,h2,h3,.cond{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:600;line-height:1.05;margin:0}
+body{margin:0;color:var(--ink);font:16px/1.5 Barlow,system-ui,-apple-system,sans-serif;overflow-x:clip;min-height:100vh;background:radial-gradient(900px 520px at 85% -120px,rgba(62,224,122,.13),transparent 60%),radial-gradient(800px 500px at -10% 10%,rgba(79,214,255,.08),transparent 60%),var(--bg);background-attachment:fixed;padding:env(safe-area-inset-top) 0 calc(110px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:Barlow,system-ui,sans-serif;font-weight:700;line-height:1.05;margin:0;letter-spacing:-.01em}
+.cond{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:600}
 button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--cy);outline-offset:2px}
 .mono{font-family:"Share Tech Mono",ui-monospace,monospace}
 .hidden{display:none!important}
-.lab{font-family:"Barlow Condensed";font-size:13px;letter-spacing:.04em;color:var(--mute)}
+.lab{font-family:"Barlow Condensed";font-size:13px;letter-spacing:.08em;color:var(--mute);text-transform:uppercase}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-@media(min-width:900px){body{padding-bottom:0}}
 </style>
 </head>
 <body>
 
 <style>
-.top{position:sticky;top:0;z-index:20;background:linear-gradient(#171b1f,#101316);border-bottom:1px solid #000;box-shadow:0 1px 0 #2a3137;padding-top:env(safe-area-inset-top)}
-.top .in{max-width:1240px;margin:auto;padding:10px 16px;display:flex;gap:12px;align-items:center}
-.brand{display:flex;gap:10px;align-items:center;flex:1}
-.brand svg{width:34px;height:34px;flex:none}
-.brand h1{font-size:24px;letter-spacing:.02em}
-.brand small{display:block;font-family:Barlow;font-size:13px;color:var(--mute);font-weight:500}
-.tabs{display:flex;gap:4px}
-.tabs button,.gear{background:var(--panel);border:1px solid var(--edge);border-radius:10px;min-height:44px;padding:0 14px;color:var(--ink);font-family:"Barlow Condensed";font-size:17px;letter-spacing:.03em}
-.tabs button[aria-current=page]{background:#0f2a1b;border-color:#1f6b3e;color:var(--grn)}
-.gear{width:44px;padding:0;display:grid;place-items:center}
-.gear svg{width:22px;height:22px}
-.navb{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#101316;border-top:1px solid var(--edge);display:grid;grid-template-columns:repeat(3,1fr);padding-bottom:env(safe-area-inset-bottom)}
-.navb button{background:none;border:0;min-height:60px;color:var(--mute);font-family:"Barlow Condensed";font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
-.navb button svg{width:24px;height:24px}
-.navb button[aria-current=page]{color:var(--grn)}
-@media(max-width:899px){.tabs{display:none}}
-@media(min-width:900px){.navb{display:none}}
-main{max-width:1240px;margin:auto;padding:16px}
-.panel{background:linear-gradient(#20262b,#191d21);border:1px solid #000;border-radius:14px;box-shadow:inset 0 1px 0 #333c44,0 6px 18px rgba(0,0,0,.35);padding:16px}
-.screw{position:relative}
-.screw::before,.screw::after{content:"";position:absolute;top:8px;width:7px;height:7px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#6a747c,#2a3035);box-shadow:0 0 0 1px #000}
-.screw::before{left:8px}.screw::after{right:8px}
-.ph{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
-.ph h2{font-size:22px;letter-spacing:.03em}
-.btn{min-height:48px;border-radius:10px;border:1px solid var(--edge);background:var(--bezel);color:var(--ink);padding:0 18px;font-weight:600}
-.btn.go{background:linear-gradient(#1e9e52,#16773d);border-color:#0d4d26;color:#fff;font-size:18px}
-.btn.warn{background:#3a1512;border-color:#6d231c;color:#ffb4aa}
+.dock{position:fixed;z-index:30;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(440px,calc(100% - 28px));display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:6px;border-radius:26px;background:rgba(20,24,28,.72);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);border:1px solid var(--line2);box-shadow:0 18px 40px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.06)}
+.dock button{position:relative;border:0;background:none;border-radius:20px;min-height:56px;color:var(--mute);font-size:13px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;transition:color .2s,background .2s}
+.dock button svg{width:24px;height:24px;transition:transform .2s}
+.dock button[aria-current=page]{color:#04140a;background:linear-gradient(180deg,#5cf093,#2ccb68);box-shadow:0 6px 18px rgba(62,224,122,.35)}
+.dock button:active svg{transform:scale(.9)}
+main{max-width:1180px;margin:auto;padding:18px 16px 0}
+.title{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:8px 4px 18px}
+.title h1{font-size:clamp(32px,6vw,44px)}
+.title p{margin:4px 0 0;color:var(--mute);font-size:15px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.ph h2{font-size:21px}
+.btn{min-height:50px;border-radius:15px;border:1px solid var(--line2);background:var(--card2);color:var(--ink);padding:0 18px;font-weight:600;transition:transform .1s}
+.btn:active{transform:scale(.98)}
+.btn.go{background:linear-gradient(180deg,#4ee987,#22b85b);border:0;color:#04140a;font-size:18px;font-weight:700;box-shadow:0 10px 26px rgba(62,224,122,.3)}
+.btn.warn{background:rgba(255,68,51,.12);border-color:rgba(255,68,51,.35);color:#ffb4aa}
 </style>
-<header class="top"><div class="in">
- <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#0f2a1b"/><path d="M12 26a11 11 0 0 1 16 0M8 21a17 17 0 0 1 24 0" fill="none" stroke="#3ee07a" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="30" r="3" fill="#3ee07a"/></svg><div><h1>Funk-Trainer</h1><small id="hsub">VFR · EASA/SERA-Phraseologie</small></div></div>
- <nav class="tabs" aria-label="Bereiche"><button data-v="flight" aria-current="page">Flug</button><button data-v="profile">Profil</button></nav>
- <button class="gear" id="bGear" aria-label="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button>
-</div></header>
-<nav class="navb" aria-label="Bereiche">
- <button data-v="flight" aria-current="page"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>Flug</button>
- <button data-v="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Profil</button>
- <button data-v="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Einstellungen</button>
+<nav class="dock" aria-label="Bereiche">
+ <button data-v="flight" aria-current="page"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>Fliegen</button>
+ <button data-v="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Profil</button>
+ <button data-v="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.5"/><circle cx="10" cy="17" r="2.5"/></svg>Einstellungen</button>
 </nav>
 <main>
 
@@ -77,36 +61,36 @@ main{max-width:1240px;margin:auto;padding:16px}
 <style>
 #plan{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px}
 @media(max-width:860px){#plan{grid-template-columns:minmax(0,1fr)}}
-.who{display:flex;gap:12px;align-items:center;background:var(--lcd);border:1px solid var(--edge);border-radius:10px;padding:10px 12px;margin-bottom:14px}
+.who{display:flex;gap:12px;align-items:center;background:linear-gradient(135deg,rgba(62,224,122,.14),rgba(62,224,122,.03));border:1px solid rgba(62,224,122,.25);border-radius:18px;padding:12px 14px;margin-bottom:16px}
 .who b{font-family:"Share Tech Mono";font-size:22px;color:var(--grn);letter-spacing:.04em}
 .who span{color:var(--mute);font-size:14px;flex:1}
-.who button{background:none;border:1px solid var(--edge);border-radius:8px;min-height:40px;padding:0 12px}
+.who button{background:var(--card2);border:1px solid var(--line2);border-radius:12px;min-height:40px;padding:0 14px}
 .kinds{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
-.kinds button{background:var(--lcd);border:1px solid var(--edge);border-radius:12px;padding:14px;text-align:left;min-height:84px}
-.kinds button b{display:block;font-family:"Barlow Condensed";font-size:20px}
+.kinds button{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;text-align:left;min-height:92px;transition:border-color .2s,background .2s}
+.kinds button b{display:block;font-size:19px}
 .kinds button span{font-size:13px;color:var(--mute)}
-.kinds button[aria-pressed=true]{border-color:var(--grn);box-shadow:inset 0 0 0 1px var(--grn);background:#08160e}
+.kinds button[aria-pressed=true]{border-color:rgba(62,224,122,.7);background:rgba(62,224,122,.1);box-shadow:0 0 0 3px rgba(62,224,122,.12)}
 .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
 label.f{display:flex;flex-direction:column;gap:5px}
-label.f>span{font-family:"Barlow Condensed";font-size:14px;letter-spacing:.04em;color:var(--mute)}
-.inp,label.f select,label.f input{min-height:46px;border:1px solid var(--edge);border-radius:9px;padding:8px 10px;background:var(--lcd);color:var(--ink)}
-.tog{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px;border-bottom:1px solid #2a3137;font-size:16px}
+label.f>span{font-size:13px;font-weight:600;color:var(--mute)}
+.inp,label.f select,label.f input{min-height:50px;border:1px solid var(--line2);border-radius:14px;padding:8px 12px;background:rgba(0,0,0,.35);color:var(--ink)}
+.tog{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px;border-bottom:1px solid var(--line);font-size:16px}
 .tog:last-child{border-bottom:0}
-.sw{appearance:none;-webkit-appearance:none;width:52px;height:30px;border-radius:15px;background:#3a434b;position:relative;flex:none;cursor:pointer;transition:background .15s}
-.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#dfe5ea;transition:left .15s}
-.sw:checked{background:#1e9e52}.sw:checked::after{left:25px}
-.map{background:var(--lcd);border:1px solid var(--edge);border-radius:12px;overflow:hidden}
+.sw{appearance:none;-webkit-appearance:none;width:52px;height:32px;border-radius:16px;background:rgba(255,255,255,.16);position:relative;flex:none;cursor:pointer;transition:background .15s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.4);transition:left .18s}
+.sw:checked{background:var(--grn2)}.sw:checked::after{left:23px}
+.map{background:var(--lcd);border:1px solid var(--line);border-radius:18px;overflow:hidden}
 .map svg{display:block;width:100%;height:auto}
 .mfoot{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;font-size:13px;color:var(--mute);border-top:1px solid #1f262c}
 .ftab{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}
-.ftab td{padding:8px 4px;border-bottom:1px solid #2a3137}
+.ftab td{padding:10px 4px;border-bottom:1px solid var(--line)}
 .ftab td:last-child{text-align:right;font-family:"Share Tech Mono";color:var(--cy);font-size:17px}
 .note{font-size:13px;color:var(--mute);margin:10px 0 0}
 </style>
 <section id="vPlan">
+ <div class="title"><div><h1>Flugplanung</h1><p id="planMode">Lernmodus</p></div></div>
  <div id="plan">
-  <div class="panel screw">
-   <div class="ph"><h2>Flugplanung</h2><span class="lab" id="planMode"></span></div>
+  <div class="panel">
    <div class="who"><b id="pCs">D-EABC</b><span id="pInfo">C152</span><button id="bEditProf">Profil</button></div>
    <div class="kinds" id="kinds"><button data-v="circuit" aria-pressed="true"><b>Platzrunde</b><span>Rollen, Start, Platzrunde, Landung</span></button><button data-v="flight" aria-pressed="false"><b>Überlandflug</b><span>Abflug, FIS, Anflug mit Kontrollzone</span></button></div>
    <div class="fields">
@@ -114,11 +98,10 @@ label.f>span{font-family:"Barlow Condensed";font-size:14px;letter-spacing:.04em;
     <label class="f" id="wArr"><span>Zielflugplatz</span><select id="sArr"><option value="EDJA">EDJA Memmingen · Turm</option><option value="EDMJ">EDMJ Jesenwang · Radio</option></select></label>
    </div>
    <div class="tog" id="wFis"><span>FIS unterwegs (Langen Information)</span><input type="checkbox" class="sw" id="sFis" checked aria-label="FIS unterwegs nutzen"></div>
-   <button class="btn go" id="bStart" style="width:100%;margin-top:14px;min-height:56px">Triebwerk an – Szenario starten</button>
-   <p class="note">Sprache, Modus, Tempo und mehr: Zahnrad oben rechts.</p>
+   <button class="btn go" id="bStart" style="width:100%;margin-top:16px;min-height:58px">Triebwerk an – Szenario starten</button>
   </div>
-  <div class="panel screw">
-   <div class="ph"><h2 id="rTitle">Route</h2><span class="lab">MAP</span></div>
+  <div class="panel">
+   <div class="ph"><h2 id="rTitle">Route</h2><span class="lab">Karte</span></div>
    <div class="map"><svg id="rMap" viewBox="0 0 400 200" role="img" aria-label="Streckenskizze"></svg><div class="mfoot"><span>N ↑</span><span id="rDist"></span></div></div>
    <table class="ftab" id="rFreq"></table>
    <p class="note">Frequenzen nach öffentlichen Quellen, Stand kann veraltet sein. Meldepunkt ECHO bei Memmingen ist fiktiv. Nur zum Funktraining – nicht für die Flugvorbereitung.</p>
@@ -128,51 +111,56 @@ label.f>span{font-family:"Barlow Condensed";font-size:14px;letter-spacing:.04em;
 
 <!-- ===== Cockpit ===== -->
 <style>
+.strip{position:sticky;top:calc(8px + env(safe-area-inset-top));z-index:15;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 10px;margin:0 0 14px;border-radius:20px;background:rgba(16,20,24,.92);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid var(--line2)}
+.chip{background:rgba(62,224,122,.15);color:var(--grn);border:1px solid rgba(62,224,122,.3);border-radius:12px;padding:6px 10px;font-size:17px}
+.route{flex:1;font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.x{border:1px solid var(--line2);background:var(--card2);border-radius:14px;min-height:40px;padding:0 14px;font-weight:600;font-size:14px}
 #vFly{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:16px}
 @media(max-width:899px){#vFly{grid-template-columns:minmax(0,1fr)}#vFly>.col{display:contents}#vFly .sit{order:1}#vFly .radio{order:2}#vFly .fb{order:3}#vFly .mfd{order:4}#vFly .knee{order:5}}
 .col{display:flex;flex-direction:column;gap:16px}
 .ann{display:flex;gap:6px;flex-wrap:wrap}
-.ann i{font-style:normal;font-family:"Barlow Condensed";font-size:13px;letter-spacing:.06em;padding:3px 8px;border-radius:4px;background:#0d1012;color:#4b555d;border:1px solid #262d33}
+.ann i{font-style:normal;font-family:"Barlow Condensed";font-size:13px;letter-spacing:.06em;padding:3px 9px;border-radius:8px;background:rgba(0,0,0,.4);color:#4b555d;border:1px solid var(--line)}
 .ann i.on-g{color:#071a0e;background:var(--grn);border-color:var(--grn);box-shadow:0 0 10px rgba(62,224,122,.5)}
 .ann i.on-r{color:#2a0703;background:var(--red);border-color:var(--red);box-shadow:0 0 10px rgba(255,68,51,.6)}
 .ann i.on-a{color:#2a1a00;background:var(--amb);border-color:var(--amb)}
-.lcd{background:var(--lcd);border:2px solid #000;box-shadow:inset 0 0 0 1px #2d353c,inset 0 8px 18px rgba(0,0,0,.8);border-radius:8px;padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px}
+.lcd{background:var(--lcd);border:1px solid var(--line2);box-shadow:inset 0 8px 22px rgba(0,0,0,.9);border-radius:16px;padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px}
 .lcd small{display:block;font-family:"Barlow Condensed";font-size:12px;letter-spacing:.06em;color:#5f6b75}
 .act{font-size:clamp(24px,7vw,32px);color:var(--grn);line-height:1;text-shadow:0 0 8px rgba(62,224,122,.35)}
 .sby{font-size:clamp(20px,5.5vw,28px);color:var(--cy);line-height:1;text-align:right}
-.swap{background:linear-gradient(#3a434b,#252b31);border:1px solid #000;color:#fff;border-radius:8px;min-width:52px;min-height:46px;font-size:20px;box-shadow:inset 0 1px 0 #56616a}
+.swap{background:var(--card2);border:1px solid var(--line2);color:#fff;border-radius:14px;min-width:52px;min-height:48px;font-size:20px}
 .stn{font-size:14px;color:var(--amb);margin:6px 2px 0;min-height:21px;font-family:"Barlow Condensed";letter-spacing:.03em}
 .tune{display:flex;gap:8px;margin-top:10px}
-.tune input{flex:1;background:var(--lcd);border:1px solid var(--edge);color:var(--cy);border-radius:8px;padding:8px 10px;min-height:48px;font-family:"Share Tech Mono";font-size:22px}
-.tune button,.xp button{background:linear-gradient(#3a434b,#252b31);border:1px solid #000;color:#fff;border-radius:8px;padding:0 14px;min-height:48px;box-shadow:inset 0 1px 0 #56616a}
-.xp{display:flex;gap:10px;align-items:center;margin-top:12px;border-top:1px solid #2d353c;padding-top:12px}
-.xp input{width:110px;background:var(--lcd);border:1px solid var(--edge);color:var(--amb);border-radius:8px;padding:6px 10px;min-height:48px;font-family:"Share Tech Mono";font-size:26px;text-align:center;letter-spacing:.08em}
-.ptt{margin-top:14px;width:100%;min-height:92px;border-radius:16px;border:2px solid #000;background:radial-gradient(120% 140% at 50% 0%,#ff6a52,#c62d1b 60%,#8e1d10);color:#fff;font-weight:700;font-size:22px;touch-action:manipulation;user-select:none;-webkit-user-select:none;box-shadow:0 6px 0 #4d0f07,inset 0 2px 0 rgba(255,255,255,.25);font-family:"Barlow Condensed";letter-spacing:.04em}
-.ptt.on{transform:translateY(4px);box-shadow:0 2px 0 #4d0f07,0 0 24px rgba(255,68,51,.7)}
-.ptt:disabled{background:#3a2522;color:#9a7c78;box-shadow:none;cursor:not-allowed}
+.tune input{flex:1;background:rgba(0,0,0,.4);border:1px solid var(--line2);color:var(--cy);border-radius:14px;padding:8px 10px;min-height:48px;font-family:"Share Tech Mono";font-size:22px}
+.tune button,.xp button{background:var(--card2);border:1px solid var(--line2);color:#fff;border-radius:14px;padding:0 16px;min-height:48px;font-weight:600}
+.xp{display:flex;gap:10px;align-items:center;margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+.xp input{width:116px;background:rgba(0,0,0,.4);border:1px solid var(--line2);color:var(--amb);border-radius:14px;padding:6px 10px;min-height:48px;font-family:"Share Tech Mono";font-size:26px;text-align:center;letter-spacing:.08em}
+.ptt{margin-top:16px;width:100%;min-height:96px;border-radius:24px;border:0;background:linear-gradient(180deg,#ff6a52,#e0331d);color:#fff;font-weight:700;font-size:22px;touch-action:manipulation;user-select:none;-webkit-user-select:none;box-shadow:0 14px 30px rgba(255,68,51,.35),inset 0 1px 0 rgba(255,255,255,.3);font-family:"Barlow Condensed";letter-spacing:.06em;transition:transform .12s,box-shadow .2s}
+.ptt.on{transform:scale(.97);box-shadow:0 0 0 6px rgba(255,68,51,.25),0 0 40px rgba(255,68,51,.7);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 12px rgba(255,68,51,.12),0 0 50px rgba(255,68,51,.8)}}
+.ptt:disabled{background:rgba(255,255,255,.08);color:#7d8790;box-shadow:none;cursor:not-allowed}
 .ptt small{display:block;font-family:Barlow;font-weight:500;font-size:14px;letter-spacing:0;opacity:.9}
 .typed{display:flex;gap:8px;margin-top:12px}
-.typed input{flex:1;border:1px solid var(--edge);background:var(--lcd);border-radius:9px;padding:8px 12px;min-height:50px}
-.typed button{background:#e8ecef;color:#0b0e10;border:0;border-radius:9px;padding:0 18px;font-weight:700;min-height:50px}
+.typed input{flex:1;border:1px solid var(--line2);background:rgba(0,0,0,.4);border-radius:16px;padding:8px 14px;min-height:52px}
+.typed button{background:#eef1f4;color:#06080a;border:0;border-radius:16px;padding:0 18px;font-weight:700;min-height:50px}
 .partial{font-size:15px;color:var(--grn);min-height:22px;margin-top:8px;font-family:"Share Tech Mono"}
-.mic{margin-top:8px;background:#2a1d05;border:1px solid #6b4a10;color:#ffdca0;border-radius:9px;padding:10px 12px;font-size:15px;line-height:1.45}
+.mic{margin-top:10px;background:rgba(255,178,30,.1);border:1px solid rgba(255,178,30,.35);color:#ffdca0;border-radius:16px;padding:10px 12px;font-size:15px;line-height:1.45}
 .mic a{color:var(--cy)}
 .mic.flash{animation:fl .8s}
-@keyframes fl{0%{background:#6b4a10}100%{background:#2a1d05}}
+@keyframes fl{0%{background:rgba(255,178,30,.35)}100%{background:rgba(255,178,30,.1)}}
 .eng{font-size:12px;color:#66727c;margin-top:6px}
-.sit{border-left:4px solid var(--mag)}
+.sit{background:linear-gradient(135deg,rgba(255,79,216,.12),rgba(255,255,255,.03));border-color:rgba(255,79,216,.25)}
 .sit .k{display:flex;justify-content:space-between;gap:10px}
 .sit h2{font-size:30px;margin:6px 0}
 .sit p{margin:0;font-size:17px}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.acts button{border:1px solid var(--edge);background:var(--bezel);border-radius:9px;padding:6px 12px;min-height:44px}
-.box{margin-top:10px;padding:10px 12px;border-radius:9px;background:var(--lcd);border:1px solid #2d353c;font-size:15px}
-.bar{height:6px;background:#0d1012;border-radius:3px;margin-top:12px;overflow:hidden;border:1px solid #262d33}
+.acts button{border:1px solid var(--line2);background:var(--card2);border-radius:14px;padding:6px 14px;min-height:44px;font-weight:600}
+.box{margin-top:12px;padding:12px 14px;border-radius:14px;background:rgba(0,0,0,.35);border:1px solid var(--line);font-size:15px}
+.bar{height:6px;background:rgba(255,255,255,.08);border-radius:3px;margin-top:14px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--mag);width:0;transition:width .3s}
 .mfd{padding:0;overflow:hidden}
-.mfd .hd{display:flex;justify-content:space-between;padding:10px 14px;border-bottom:1px solid #000;background:#14181b}
-.log{background:var(--lcd);height:380px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:12px}
-.msg{max-width:88%;padding:8px 12px;border-radius:10px;font-size:15px;line-height:1.4}
+.mfd .hd{display:flex;justify-content:space-between;padding:12px 18px;border-bottom:1px solid var(--line)}
+.log{background:rgba(0,0,0,.35);height:400px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:12px}
+.msg{max-width:86%;padding:9px 13px;border-radius:18px;font-size:15px;line-height:1.4}
 .msg b{display:block;font-family:"Barlow Condensed";font-weight:600;font-size:13px;letter-spacing:.04em;opacity:.85}
 .msg.atc{background:#06202a;color:#c9f2ff;align-self:flex-start;border:1px solid #11475a}
 .msg.oth{background:#121619;color:#99a5ae;align-self:flex-start;font-size:14px;border:1px solid #1f262c}
@@ -185,13 +173,15 @@ label.f>span{font-family:"Barlow Condensed";font-size:14px;letter-spacing:.04em;
 .fb li::before{content:"";flex:none;width:14px;height:14px;border-radius:3px;margin-top:4px;background:var(--ok);box-shadow:0 0 6px rgba(62,224,122,.5)}
 .fb li.no::before{background:var(--bad);box-shadow:0 0 6px rgba(255,90,71,.5)}
 .fb li.q.no::before{background:var(--amb);box-shadow:none}
-.fb .mod{margin-top:10px;font-size:15px;padding:8px 10px;border-radius:8px;background:var(--lcd);border:1px solid #2d353c}
+.fb .mod{margin-top:10px;font-size:15px;padding:10px 12px;border-radius:14px;background:rgba(0,0,0,.35);border:1px solid var(--line)}
 .knee table{width:100%;border-collapse:collapse;font-size:15px}
-.knee td{padding:6px 2px;border-bottom:1px solid #2d353c}
+.knee td{padding:8px 2px;border-bottom:1px solid var(--line)}
 .knee td:last-child{text-align:right;font-family:"Share Tech Mono";color:var(--cy)}
-.knee textarea{width:100%;min-height:90px;margin-top:10px;border:1px solid var(--edge);border-radius:9px;padding:8px;background:#e9e4d4;color:#222;font-family:"Share Tech Mono";resize:vertical}
+.knee textarea{width:100%;min-height:96px;margin-top:12px;border:0;border-radius:16px;padding:8px;background:#e9e4d4;color:#222;font-family:"Share Tech Mono";resize:vertical}
 </style>
-<section id="vFly" class="hidden">
+<section id="vFlyWrap" class="hidden">
+ <div class="strip"><span class="chip mono" id="fsCs">D-EABC</span><span class="route" id="hsub"></span><button class="x" id="bAbort" aria-label="Szenario beenden">Beenden</button></div>
+ <div id="vFly">
  <div class="col">
   <div class="panel radio screw">
    <div class="ph" style="margin:4px 0 10px"><span class="cond" style="font-size:18px;letter-spacing:.06em;padding-left:14px">COM 1</span><div class="ann"><i id="aRx">RX</i><i id="aTx">TX</i><i id="aXp">XPDR</i></div></div>
@@ -220,8 +210,9 @@ label.f>span{font-family:"Barlow Condensed";font-size:14px;letter-spacing:.04em;
    <div class="box hidden" id="sitBox"></div>
    <div class="bar"><i id="prog"></i></div>
   </div>
-  <div class="panel mfd"><div class="hd"><span class="lab">FUNKVERKEHR</span><button class="lab" id="bAbort" style="background:none;border:1px solid var(--edge);border-radius:7px;padding:4px 10px;min-height:36px">Szenario beenden</button></div><div class="log" id="log" aria-live="polite"></div></div>
+  <div class="panel mfd"><div class="hd"><span class="lab">Funkverkehr</span></div><div class="log" id="log" aria-live="polite"></div></div>
   <div class="panel fb hidden" id="fb"></div>
+ </div>
  </div>
 </section>
 
@@ -230,7 +221,7 @@ label.f>span{font-family:"Barlow Condensed";font-size:14px;letter-spacing:.04em;
 .score{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
 .gauge{width:150px;height:150px;flex:none}
 .score p{margin:0;color:#c3ccd4;flex:1 1 260px}
-.drow{border-bottom:1px solid #2d353c;padding:12px 0}
+.drow{border-bottom:1px solid var(--line);padding:14px 0}
 .drow h3{font-size:20px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .drow h3 span{font-family:Barlow;font-size:14px;color:var(--mute);font-weight:500}
 .drow p{margin:4px 0;font-size:15px}
@@ -238,7 +229,8 @@ label.f>span{font-family:"Barlow Condensed";font-size:14px;letter-spacing:.04em;
 .dacts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 </style>
 <section id="vDeb" class="hidden">
- <div class="panel screw"><div class="score"><svg class="gauge" id="dGauge" viewBox="0 0 120 120"></svg><div><h2 style="font-size:30px;margin-bottom:6px">Debriefing</h2><p id="dSum"></p></div></div></div>
+ <div class="title"><div><h1>Debriefing</h1><p>Deine Auswertung</p></div></div>
+ <div class="panel"><div class="score"><svg class="gauge" id="dGauge" viewBox="0 0 120 120"></svg><div><p id="dSum"></p></div></div></div>
  <div class="panel" style="margin-top:16px"><div id="dList"></div>
  <div class="dacts"><button class="btn go" id="bAgain">Gleiches Szenario nochmal</button><button class="btn" id="bNew">Zur Flugplanung</button><button class="btn" id="bToProf">Statistik ansehen</button></div></div>
 </section>
@@ -247,27 +239,29 @@ label.f>span{font-family:"Barlow Condensed";font-size:14px;letter-spacing:.04em;
 <style>
 #vProf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px}
 @media(max-width:860px){#vProf{grid-template-columns:minmax(0,1fr)}}
-.lic{display:flex;gap:14px;align-items:center;background:linear-gradient(135deg,#0f2a1b,#0b1a12);border:1px solid #1f6b3e;border-radius:12px;padding:14px;margin-bottom:14px}
+.lic{display:flex;gap:14px;align-items:center;background:linear-gradient(135deg,rgba(62,224,122,.22),rgba(79,214,255,.08));border:1px solid rgba(62,224,122,.3);border-radius:20px;padding:14px;margin-bottom:14px}
 .lic .av{width:58px;height:58px;border-radius:50%;background:#0b0e10;border:2px solid var(--grn);display:grid;place-items:center;font-family:"Barlow Condensed";font-size:24px;color:var(--grn);flex:none}
 .lic b{font-size:22px;font-family:"Barlow Condensed";display:block}
 .lic span{color:#a9c9b5;font-size:14px}
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
-.kpi{background:var(--lcd);border:1px solid var(--edge);border-radius:10px;padding:10px 12px}
+.kpi{background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
 .kpi b{display:block;font-family:"Share Tech Mono";font-size:30px;color:var(--grn);line-height:1.1}
-.bars{display:flex;align-items:flex-end;gap:6px;height:130px;background:var(--lcd);border:1px solid var(--edge);border-radius:10px;padding:10px}
+.bars{display:flex;align-items:flex-end;gap:6px;height:140px;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:16px;padding:12px}
 .bars div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%;font-size:11px;color:var(--mute)}
-.bars div i{display:block;width:100%;border-radius:3px 3px 0 0;background:linear-gradient(#3ee07a,#1a7a42);min-height:2px}
+.bars div i{display:block;width:100%;border-radius:6px 6px 2px 2px;background:linear-gradient(#3ee07a,#1a7a42);min-height:2px}
 .errs{list-style:none;padding:0;margin:0;display:grid;gap:8px}
 .errs li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;font-size:15px}
 .errs li i{grid-column:1/-1;display:block;height:6px;border-radius:3px;background:var(--amb)}
 .hist{width:100%;border-collapse:collapse;font-size:14px}
-.hist td{padding:7px 4px;border-bottom:1px solid #2d353c}
+.hist td{padding:9px 4px;border-bottom:1px solid var(--line)}
 .hist td:last-child{text-align:right;font-family:"Share Tech Mono";color:var(--grn)}
 .empty{color:var(--mute);font-size:15px;padding:10px 0}
 </style>
-<section id="vProf" class="hidden">
- <div class="panel screw">
-  <div class="ph"><h2>Pilotenprofil</h2><span class="lab">PILOT</span></div>
+<section id="vProfWrap" class="hidden">
+ <div class="title"><div><h1>Profil</h1><p>Pilotendaten und Logbuch</p></div></div>
+ <div id="vProf">
+ <div class="panel">
+  <div class="ph"><h2>Pilotenprofil</h2></div>
   <div class="lic"><div class="av" id="pfAv">P</div><div><b id="pfName">Pilot</b><span id="pfLine"></span></div></div>
   <div class="fields">
    <label class="f"><span>Name</span><input id="prName" autocomplete="off" placeholder="Vorname"></label>
@@ -279,8 +273,8 @@ label.f>span{font-family:"Barlow Condensed";font-size:14px;letter-spacing:.04em;
   </div>
   <p class="note">Wird nur auf diesem Gerät gespeichert.</p>
  </div>
- <div class="panel screw">
-  <div class="ph"><h2>Statistik</h2><span class="lab">LOGBUCH</span></div>
+ <div class="panel">
+  <div class="ph"><h2>Statistik</h2></div>
   <div class="kpis"><div class="kpi"><span class="lab">FLÜGE</span><b id="stN">0</b></div><div class="kpi"><span class="lab">SCHNITT</span><b id="stAvg">–</b></div><div class="kpi"><span class="lab">BESTER</span><b id="stBest">–</b></div></div>
   <span class="lab">LETZTE FLÜGE · PUNKTZAHL</span>
   <div class="bars" id="stBars" style="margin:6px 0 16px"></div>
@@ -291,17 +285,21 @@ label.f>span{font-family:"Barlow Condensed";font-size:14px;letter-spacing:.04em;
   <div class="dacts"><button class="btn warn" id="bReset">Statistik löschen</button></div>
   <div class="box hidden" id="resetBox">Wirklich alle Flüge löschen? <button class="btn warn" id="bResetY" style="min-height:40px;margin-left:8px">Ja, löschen</button> <button class="btn" id="bResetN" style="min-height:40px">Abbrechen</button></div>
  </div>
+ </div>
 </section>
 </main>
 
 <!-- ===== Einstellungen (Sheet) ===== -->
 <style>
-.scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:40}
-.sheet{position:fixed;z-index:41;right:0;top:0;bottom:0;width:min(440px,100%);background:#15191c;border-left:1px solid var(--edge);padding:calc(16px + env(safe-area-inset-top)) 18px calc(16px + env(safe-area-inset-bottom));overflow-y:auto;box-shadow:-10px 0 30px rgba(0,0,0,.5)}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);z-index:40}
+.sheet{position:fixed;z-index:41;left:50%;bottom:0;transform:translateX(-50%);width:min(560px,100%);max-height:88vh;background:#12161a;border:1px solid var(--line2);border-bottom:0;border-radius:28px 28px 0 0;padding:10px 18px calc(24px + env(safe-area-inset-bottom));overflow-y:auto;box-shadow:0 -20px 50px rgba(0,0,0,.6);animation:up .28s cubic-bezier(.2,.8,.2,1)}
+.sheet::before{content:"";display:block;width:42px;height:5px;border-radius:3px;background:rgba(255,255,255,.25);margin:0 auto 12px}
+@keyframes up{from{transform:translate(-50%,40px);opacity:0}}
+.grpbox{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:18px;padding:4px 14px}
 .sheet h2{font-size:26px}
-.seg{display:flex;border:1px solid var(--edge);border-radius:9px;overflow:hidden;background:var(--lcd)}
-.seg button{flex:1;min-height:46px;border:0;background:none;padding:6px 10px}
-.seg button[aria-pressed=true]{background:#0f2a1b;color:var(--grn);box-shadow:inset 0 0 0 1px #1f6b3e}
+.seg{display:flex;gap:4px;padding:4px;border-radius:16px;background:rgba(0,0,0,.4);border:1px solid var(--line)}
+.seg button{flex:1;min-height:44px;border:0;background:none;padding:6px 10px;border-radius:12px;font-weight:600;color:var(--mute);transition:background .2s,color .2s}
+.seg button[aria-pressed=true]{background:var(--card2);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.4),inset 0 0 0 1px var(--line2)}
 .grp{margin-top:18px}
 .grp>.lab{display:block;margin-bottom:6px}
 input[type=range]{width:100%;accent-color:var(--grn);min-height:40px}
@@ -309,17 +307,18 @@ input[type=range]{width:100%;accent-color:var(--grn);min-height:40px}
 </style>
 <div class="scrim hidden" id="scrim"></div>
 <aside class="sheet hidden" id="sheet" aria-label="Einstellungen">
- <div class="ph"><h2>Einstellungen</h2><button class="btn" id="bClose" style="min-height:44px">Fertig</button></div>
+ <div class="ph"><h2 style="font-size:28px">Einstellungen</h2><button class="btn" id="bClose" style="min-height:42px;border-radius:14px">Fertig</button></div>
  <div class="grp"><span class="lab">FUNKSPRACHE</span><div class="seg" id="sLang"><button data-v="de">Deutsch</button><button data-v="en">English</button></div><p class="tip" id="langTip">Gilt ab dem nächsten Szenario.</p></div>
  <div class="grp"><span class="lab">MODUS</span><div class="seg" id="sMode"><button data-v="learn">Lernen</button><button data-v="exam">Prüfung</button></div><p class="tip">Lernen: Hinweise und Feedback nach jedem Spruch. Prüfung: Auswertung erst am Ende.</p></div>
  <div class="grp"><span class="lab">SPRACHEINGABE</span><div class="seg" id="sInput"><button data-v="auto">Sprechtaste</button><button data-v="keyboard">Tastatur-Diktat</button></div><p class="tip">„Sprechtaste“ nutzt die Spracherkennung des Browsers bzw. von Claude. „Tastatur-Diktat“ nutzt das Mikrofon der Handytastatur.</p></div>
  <div class="grp"><span class="lab">LOTSENSTIMME</span>
   <label class="f" style="margin-bottom:8px"><span>Deutsch</span><select id="sVoiceDe"></select></label>
   <label class="f"><span>English</span><select id="sVoiceEn"></select></label>
-  <button class="btn" id="bVoiceTest" style="width:100%;margin-top:10px">Probehören</button>
+  <div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="bVoiceTest" style="flex:1">Probehören</button><button class="btn" id="bVoiceReset">Zurücksetzen</button></div>
+  <p class="tip" id="voiceStat" style="color:var(--grn)"></p>
   <p class="tip" id="voiceTip">Premium- und erweiterte Stimmen erscheinen hier, sobald sie auf dem Gerät geladen sind. iPhone: Einstellungen › Bedienungshilfen › Gesprochene Inhalte › Stimmen › Deutsch bzw. Englisch › Stimme wählen und laden, danach die Seite neu laden. Siri-Stimmen gibt Apple für Webseiten nicht frei.</p></div>
  <div class="grp"><span class="lab">SPRECHTEMPO LOTSE <span id="rateV"></span></span><input type="range" id="sRate" min="0.8" max="1.4" step="0.1" value="1"></div>
- <div class="grp">
+<div class="grp grpbox">
   <div class="tog"><span>Lotsenstimme abspielen</span><input type="checkbox" class="sw" id="sVoice" checked></div>
   <div class="tog"><span>Text der Gegenstelle anzeigen</span><input type="checkbox" class="sw" id="sTxt" checked></div>
   <div class="tog"><span>Funkrauschen</span><input type="checkbox" class="sw" id="sFx" checked></div>
@@ -770,12 +769,13 @@ let dict=null,tts=null,rec=null,srBroken=false,srOk=false,srAudio=false,srRes=[]
 const diag={dict:IN_ART?'wird geladen':'–',err:'',state:''};
 
 // ---------- Navigation ----------
+function markDock(v){document.querySelectorAll('.dock button').forEach(b=>{if(b.dataset.v===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
 function show(v){if(v==='settings'){openSheet();return}view=v;
-  document.querySelectorAll('.tabs button,.navb button').forEach(b=>{if(b.dataset.v===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
-  $('vPlan').classList.toggle('hidden',!(v==='flight'&&fstate==='plan'));$('vFly').classList.toggle('hidden',!(v==='flight'&&fstate==='fly'));
-  $('vDeb').classList.toggle('hidden',!(v==='flight'&&fstate==='deb'));$('vProf').classList.toggle('hidden',v!=='profile');
+  markDock(v);
+  $('vPlan').classList.toggle('hidden',!(v==='flight'&&fstate==='plan'));$('vFlyWrap').classList.toggle('hidden',!(v==='flight'&&fstate==='fly'));
+  $('vDeb').classList.toggle('hidden',!(v==='flight'&&fstate==='deb'));$('vProfWrap').classList.toggle('hidden',v!=='profile');
   if(v==='profile')renderProfile();if(v==='flight'&&fstate==='plan')renderPlan();scrollTo(0,0)}
-document.querySelectorAll('.tabs button,.navb button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+document.querySelectorAll('.dock button').forEach(b=>b.onclick=()=>show(b.dataset.v));
 
 // ---------- Einstellungen ----------
 function segInit(id,key){const el=$(id);const upd=()=>[...el.children].forEach(x=>x.setAttribute('aria-pressed',String(S[key])===x.dataset.v));
@@ -784,9 +784,9 @@ segInit('sLang','lang');segInit('sMode','mode');segInit('sInput','input');
 [['sVoice','voice'],['sTxt','txt'],['sFx','fx'],['sAmb','amb'],['sStn','stn']].forEach(([id,k])=>{$(id).checked=!!S[k];$(id).onchange=()=>{S[k]=$(id).checked;saveS();applySettings()}});
 $('sRate').value=S.rate;$('rateV').textContent=(+S.rate).toFixed(1)+'×';$('sRate').oninput=()=>{S.rate=+$('sRate').value;$('rateV').textContent=S.rate.toFixed(1)+'×';saveS()};
 function applySettings(){$('langTip').classList.toggle('hidden',!ctx);if(!S.voice)stopSpeech();if(ctx&&fstate==='fly'){$('micHelp').classList.add('hidden');lastFail=0;if(S.mode!=='learn')$('fb').classList.add('hidden');uiRadio();uiPtt();renderStep(true)}renderPlan()}
-function openSheet(){fillVoices();$('scrim').classList.remove('hidden');$('sheet').classList.remove('hidden');$('langTip').classList.toggle('hidden',!ctx)}
-function closeSheet(){$('scrim').classList.add('hidden');$('sheet').classList.add('hidden')}
-$('bGear').onclick=openSheet;$('bClose').onclick=closeSheet;$('scrim').onclick=closeSheet;
+function openSheet(){fillVoices();markDock('settings');$('scrim').classList.remove('hidden');$('sheet').classList.remove('hidden');$('langTip').classList.toggle('hidden',!ctx)}
+function closeSheet(){$('scrim').classList.add('hidden');$('sheet').classList.add('hidden');markDock(view)}
+$('bClose').onclick=closeSheet;$('scrim').onclick=closeSheet;
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 
 // ---------- Profil ----------
@@ -814,7 +814,7 @@ $('sFis').onchange=()=>{PL.fis=$('sFis').checked;savePL();renderPlan()};
 function relevant(){const ks=new Set();const add=ap=>ap==='EDMJ'?ks.add('EDMJ_INFO'):['EDJA_ATIS','EDJA_GND','EDJA_TWR'].forEach(k=>ks.add(k));add(PL.dep);if(PL.kind==='flight'){add(PL.arr);if(PL.fis)ks.add('FIS')}return[...ks]}
 function renderPlan(){
   $('pCs').textContent=P.cs||'D-EABC';$('pInfo').textContent=`${P.type||'C152'}${P.name?' · '+P.name:''} · ${S.lang==='de'?'Deutsch':'English'} · ${S.mode==='learn'?'Lernmodus':'Prüfung'}`;
-  $('planMode').textContent=S.mode==='learn'?'LERNMODUS':'PRÜFUNG';
+  $('planMode').textContent=`${S.mode==='learn'?'Lernmodus':'Prüfungsmodus'} · Funk auf ${S.lang==='de'?'Deutsch':'Englisch'}`;
   [...$('kinds').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===PL.kind));
   $('sDep').value=PL.dep;$('sArr').value=PL.arr;$('sFis').checked=PL.fis;
   const c=PL.kind==='circuit';$('wArr').classList.toggle('hidden',c);$('wFis').classList.toggle('hidden',c);
@@ -852,17 +852,36 @@ function pickVoice(role,lang=curLang()){const r=ranked(lang);if(!r.length)return
   const main=(want&&r.find(v=>v.voiceURI===want||v.name===want))||r[0];
   if(role==='oth'){const o=r.find(v=>v!==main&&vScore(v,lang)>-100);return o||main}return main}
 function fillVoices(){for(const [id,lang,key] of [['sVoiceDe','de','voiceDe'],['sVoiceEn','en','voiceEn']]){const el=$(id);const r=ranked(lang);
-    el.innerHTML='<option value="">Automatisch (beste verfügbare)</option>'+r.map(v=>`<option value="${esc(v.voiceURI)}">${esc(v.name)}${vScore(v,lang)>=70?' ★':''}</option>`).join('');
+    el.innerHTML='<option value="">Automatisch (beste verfügbare)</option>'+r.map(v=>`<option value="${esc(v.voiceURI)}">${esc(v.name)}${BAD.has(v.voiceURI)?' (kein Ton)':vScore(v,lang)>=70?' ★':''}</option>`).join('');
     el.value=S[key]&&r.some(v=>v.voiceURI===S[key])?S[key]:'';el.disabled=!r.length;if(!r.length)el.innerHTML='<option>Keine Stimme gefunden</option>'}}
 $('sVoiceDe').onchange=()=>{S.voiceDe=$('sVoiceDe').value;saveS()};$('sVoiceEn').onchange=()=>{S.voiceEn=$('sVoiceEn').value;saveS()};
-$('bVoiceTest').onclick=()=>{try{speechSynthesis.cancel();const lang=S.lang;const v=pickVoice('atc',lang);const u=new SpeechSynthesisUtterance(lang==='de'?'Delta Bravo Charlie, Piste zwo fünf, Wind zwo vier null Grad acht Knoten, Q N H eins null eins fünf.':'Delta Bravo Charlie, runway two five, wind two four zero degrees eight knots, Q N H one zero one five.');
-  u.lang=lang==='de'?'de-DE':'en-GB';if(v)u.voice=v;u.rate=S.rate;speechSynthesis.speak(u)}catch(e){}};
+$('bVoiceTest').onclick=async()=>{const st=$('voiceStat');try{speechSynthesis.cancel()}catch(x){}if(!('speechSynthesis' in window)){st.textContent='Dieser Browser hat keine Sprachausgabe.';return}
+  const lang=S.lang;st.textContent='Spricht …';const ok=await sayChunk(lang==='de'?'Delta Bravo Charlie, Piste zwo fünf, Wind zwo vier null Grad acht Knoten, Q N H eins null eins fünf.':'Delta Bravo Charlie, runway two five, wind two four zero degrees eight knots, Q N H one zero one five.','atc',lang,S.rate);
+  st.textContent=ok?'Aktive Stimme: '+lastVoice:'Keine Stimme hat Ton ausgegeben. Prüfe Lautstärke und Stummschalter und lade die Seite neu.'};
+$('bVoiceReset').onclick=()=>{BAD=new Set();LS.set('ft.badVoices',[]);fillVoices();$('voiceStat').textContent='Gesperrte Stimmen zurückgesetzt.'};
+// Stimmen-Selbsttest: Safari meldet manche Premium-Stimmen, spricht mit ihnen aber nicht. Startet eine Stimme nicht,
+// wird sie gesperrt (dauerhaft gemerkt) und sofort die nächste versucht; zuletzt ohne feste Stimme (Systemstandard).
+let BAD=new Set(LS.get('ft.badVoices',[]));
+let lastVoice='';
+function markBad(v){if(!v)return;BAD.add(v.voiceURI);LS.set('ft.badVoices',[...BAD]);const m=`Die Stimme „${v.name}“ gibt in diesem Browser keinen Ton aus – es wird automatisch die nächste genommen.`;if(ctx&&fstate==='fly')sys(m);$('voiceStat').textContent=m;fillVoices()}
+function voiceCands(role,lang){const r=ranked(lang).filter(v=>!BAD.has(v.voiceURI));const main=pickVoice(role,lang);const list=main&&!BAD.has(main.voiceURI)?[main,...r.filter(v=>v!==main)]:r;return[...list.slice(0,3),null]}
+function utter(text,v,lang,rate,pitch){return new Promise(res=>{let started=false,done=false;const t0=Date.now();let t1,t2;
+  const fin=ok=>{if(!done){done=true;clearTimeout(t1);clearTimeout(t2);res(ok)}};
+  const u=new SpeechSynthesisUtterance(text);u.lang=lang==='de'?'de-DE':'en-GB';if(v)u.voice=v;u.rate=rate;u.pitch=pitch;
+  u.onstart=()=>{started=true};
+  u.onend=()=>fin(started||Date.now()-t0>350);
+  u.onerror=e=>fin(/interrupted|canceled/.test(e&&e.error||'')?true:started);
+  t1=setTimeout(()=>{if(!started&&!done){fin(false);try{speechSynthesis.cancel()}catch(x){}}},2500);
+  t2=setTimeout(()=>fin(true),text.length*110/rate+5000);
+  try{speechSynthesis.speak(u)}catch(x){fin(false)}})}
+async function sayChunk(ch,role,lang,rate,tok){const pitch=role==='oth'&&ranked(lang).length<2?1.15:1;
+  for(const v of voiceCands(role,lang)){if(tok!==undefined&&tok!==runTok)return true;const ok=await utter(ch,v,lang,rate,pitch);if(ok){lastVoice=v?v.name:'Systemstimme';return true}if(v)markBad(v);else return false}return false}
 async function speak(text,role,tok){
   const say=sayable(text,ctx,ctx.lang);const rate=S.rate*(role==='atis'?.95:1.05);
   if(!S.voice){await sleep(Math.min(2500,say.length*25));return}
-  if('speechSynthesis' in window&&voices().length){
+  if('speechSynthesis' in window&&(voices().length||!tts)){
     for(const ch of say.split(/(?<=[.])\s+/)){if(tok!==runTok||!S.voice||(role==='atis'&&stationAt(active)!=='EDJA_ATIS'))return;
-      await new Promise(res=>{const u=new SpeechSynthesisUtterance(ch);u.lang=ctx.lang==='de'?'de-DE':'en-GB';const v=pickVoice(role);if(v)u.voice=v;u.rate=rate;u.pitch=role==='oth'&&ranked(ctx.lang).length<2?1.15:1;let done=false;const f=()=>{if(!done){done=true;res()}};u.onend=f;u.onerror=f;speechSynthesis.speak(u);setTimeout(f,ch.length*110/rate+3000)})}
+      const ok=await sayChunk(ch,role,ctx.lang,rate,tok);if(!ok&&tts){try{await tts.speak(ch,{language:ctx.lang,rate:Math.min(1.5,Math.max(.7,rate))})}catch(e){}}}
     return}
   if(tts){try{await tts.speak(say,{language:ctx.lang,rate:Math.min(1.5,Math.max(.7,rate)),voice:role==='oth'?'airy':role==='atis'?'rounded':'glassy'})}catch(e){}return}
   await sleep(Math.min(7000,say.length*45/rate));
@@ -973,7 +992,7 @@ function renderStep(keep){const s=steps[idx];
   $('sitInfo').textContent=S.mode==='learn'?STATIONS[s.st].name[ctx.lang].toUpperCase():'PRÜFUNG';
   $('sitTitle').textContent=s.title;$('sitText').textContent=s.sit.de;if(!keep)$('sitBox').classList.add('hidden');
   $('prog').style.width=(idx/steps.length*100)+'%';$('sitActs').classList.toggle('hidden',S.mode!=='learn');
-  $('hsub').textContent=`${ctx.cs} · ${ctx.kind==='circuit'?'Platzrunden '+ctx.dep:ctx.dep+' → '+ctx.arr} · ${idx+1}/${steps.length}`;
+  $('fsCs').textContent=ctx.cs;$('hsub').textContent=`${ctx.kind==='circuit'?'Platzrunde '+ctx.dep:ctx.dep+' → '+ctx.arr} · Schritt ${idx+1}/${steps.length}`;
   if(!keep)pendingFirst=!!s.atcFirst}
 async function playFirst(){if(!pendingFirst)return;pendingFirst=false;busy=true;uiPtt();const tok=runTok;await sleep(1300);await atc(steps[idx].atcFirst,tok);busy=false;uiPtt()}
 function maybeFirst(){if(pendingFirst&&stationAt(active)===steps[idx].st)playFirst()}
@@ -1016,7 +1035,7 @@ function start(){
   sys('Funkgerät an. Raste die Frequenz der ersten Station im Standby (STBY) und tausche sie mit ⇄ auf aktiv.');
   uiRadio();uiPtt();renderStep()}
 $('bStart').onclick=start;$('bAgain').onclick=start;
-function toPlan(){runTok++;atisTok++;stopSpeech();rx=false;busy=false;txOn=false;ctx=null;fstate='plan';$('hsub').textContent='VFR · EASA/SERA-Phraseologie';show('flight')}
+function toPlan(){runTok++;atisTok++;stopSpeech();rx=false;busy=false;txOn=false;ctx=null;fstate='plan';show('flight')}
 $('bAbort').onclick=()=>{if(ctx&&recs.some(r=>r.att.length))finish(true);else toPlan()};
 $('bNew').onclick=toPlan;
 
@@ -1036,7 +1055,7 @@ function finish(aborted){
   $('dGauge').innerHTML=`<circle cx="60" cy="60" r="56" fill="#03060a" stroke="#000" stroke-width="2"/><path d="M${pt(a0)} A${R} ${R} 0 1 1 ${pt(a0+Math.PI*1.5)}" fill="none" stroke="#1d242a" stroke-width="10" stroke-linecap="round"/>`+(sc>0?`<path d="M${pt(a0)} A${R} ${R} 0 ${a>Math.PI?1:0} 1 ${pt(a0+a)}" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round"/>`:'')+`<text x="60" y="68" text-anchor="middle" fill="${col}" font-family="Share Tech Mono" font-size="28">${sc}%</text><text x="60" y="92" text-anchor="middle" fill="#8d98a2" font-size="10" font-family="Barlow Condensed">SCORE</text>`;
   $('dSum').textContent=`${aborted?'Abgebrochen nach Schritt '+(idx+1)+'. ':''}${ok} von ${tot} Prüfpunkten beim ersten Versuch erfüllt · ${rep} Wiederholung${rep===1?'':'en'} · ${fq}× falsche Frequenz${peek?` · ${peek}× Musterlösung`:''}. Abzüge: 3 Punkte je falscher Frequenz, 2 je Wiederholung oder Musterlösung.`;
   $('dList').innerHTML=rows.join('');
-  fstate='deb';$('hsub').textContent=`${ctx.cs} · Debriefing`;show('flight')}
+  fstate='deb';closeSheet();show('flight')}
 
 // ---------- Start ----------
 renderLicence();renderPlan();show('flight');
