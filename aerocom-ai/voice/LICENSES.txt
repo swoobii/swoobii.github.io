@@ -1,0 +1,14 @@
+AeroCom AI – KI-Stimme (Dateien in diesem Ordner)
+
+de.model.wasm / de.onnx.json  Piper-Stimme "Thorsten (low)", Thorsten-Voice von Thorsten Müller – CC0 1.0
+                              https://github.com/thorstenMueller/Thorsten-Voice  (Gewichte 8-Bit-quantisiert, Decoder unverändert)
+en.model.wasm / en.onnx.json  Piper-Stimme "Southern English Female (low)", Daten: OpenSLR 83 – CC BY-SA 4.0
+                              http://www.openslr.org/83/  (Gewichte 8-Bit-quantisiert, Decoder unverändert)
+                              Die Modelldateien sind ONNX-Modelle; sie heißen *.wasm nur, damit sie überall ausgeliefert werden.
+ort.*.mjs, ort-wasm-*         ONNX Runtime Web 1.31.1 – MIT License, Microsoft – https://github.com/microsoft/onnxruntime
+phonemize.mjs, piper_phonemize.wasm, phonemize-data.wasm
+                              piper-phonemize (MIT, Rhasspy) mit espeak-ng (GPL-3.0-or-later)
+                              Quelltext: https://github.com/rhasspy/piper-phonemize , https://github.com/espeak-ng/espeak-ng ,
+                              Web-Build: https://www.npmjs.com/package/@diffusionstudio/piper-wasm ,
+                              Modul-Hülle: https://www.npmjs.com/package/@mintplex-labs/piper-tts-web
+Piper: https://github.com/rhasspy/piper (MIT)
